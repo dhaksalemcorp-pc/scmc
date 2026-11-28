@@ -7993,10 +7993,18 @@ function mnLink(nid){return location.origin+location.pathname+'#note='+nid;}
 function mnWaRaw(text){var url='https://wa.me/?text='+encodeURIComponent(text);var w=null;try{w=window.open(url,'_blank');}catch(e){}if(!w)location.href=url;}
 function mnShareWa(nid){
   var n=mnNote(nid);if(!n)return;
-  var pts=mnPts().filter(function(p){return p.noteID===nid;});
-  var by={};pts.forEach(function(p){var k=p.ownerName||'Not assigned';by[k]=(by[k]||0)+1;});
-  var txt='*Salem Corporation – '+n.title+'*\n'+mnFmt(n.date)+' · '+pts.length+' points\n\n'+Object.keys(by).map(function(k){return '• '+k+': '+by[k];}).join('\n')+'\n\nPlease open TMS and update your points:\n'+mnLink(nid);
-  mnWaRaw(txt);
+  var pts=mnPts().filter(function(p){return p.noteID===nid;}).sort(function(a,b){return a.no-b.no;});
+  var ins=n.kind==='Inspection',last='',lines=[];
+  // v146: the message now carries the points themselves, with who has each one
+  pts.forEach(function(p){
+    var g=p.section?mnSecName(p.section).toUpperCase():'';if(g&&g!==last){lines.push('\n*'+g+'*');last=g;}
+    lines.push(p.no+'. '+p.text.replace(/\n+/g,' / ')+' → _'+(p.ownerName||'Not assigned')+'_'+(!ins&&p.due&&!/\bby\s+\d/i.test(p.text)?' (by '+mnFmt(p.due)+')':''));
+  });
+  var head='*'+n.title+'*\n'+mnFmt(n.date)+(ins&&n.zone?' · '+n.zone:'')+'\n';
+  var foot='\n\n'+(ins?'These are now tasks in TMS — please update with photos:':'Please open TMS and update your points:')+'\n'+mnLink(nid);
+  var body=lines.join('\n'),max=3200-head.length-foot.length;
+  if(body.length>max){var cut=body.slice(0,max),k=cut.lastIndexOf('\n');var shown=cut.slice(0,k>0?k:max),rest=lines.length-shown.split('\n').length;body=shown+'\n…and '+rest+' more — open TMS to see all';}
+  mnWaRaw(head+body+foot);
 }
 function mnSeenList(nid){
   var n=mnNote(nid);if(!n)return;
@@ -8035,11 +8043,12 @@ function mnDelete(nid){
 function mnPrintNote(nid){
   var n=mnNote(nid);if(!n)return;
   var pts=mnPts().filter(function(p){return p.noteID===nid;}).sort(function(a,b){return a.no-b.no;}),esc=htmlEsc,last='';
-  var h='<h1>SALEM CITY MUNICIPAL CORPORATION</h1><h2>'+esc(n.title)+'</h2><div class="d">DATE: '+esc(mnFmt(n.date))+(n.kind==='Inspection'&&n.zone?' · '+esc(n.zone):'')+'</div><table><tr><th style="width:6%">S.No</th><th>Point</th><th style="width:22%">Concern Official</th><th style="width:12%">Target</th></tr>';
-  pts.forEach(function(p){var g=p.section?mnSecName(p.section).toUpperCase():'';if(g&&g!==last){h+='<tr class="g"><td colspan="4">'+esc(g)+'</td></tr>';last=g;}
+  var ins=n.kind==='Inspection',cols=ins?3:4; // v146: field inspection — no Target column, no signature line
+  var h='<h1>SALEM CITY MUNICIPAL CORPORATION</h1><h2>'+esc(n.title)+'</h2><div class="d">DATE: '+esc(mnFmt(n.date))+(ins&&n.zone?' · '+esc(n.zone):'')+'</div><table><tr><th style="width:6%">S.No</th><th>Point</th><th style="width:'+(ins?'28':'22')+'%">Concern Official</th>'+(ins?'':'<th style="width:12%">Target</th>')+'</tr>';
+  pts.forEach(function(p){var g=p.section?mnSecName(p.section).toUpperCase():'';if(g&&g!==last){h+='<tr class="g"><td colspan="'+cols+'">'+esc(g)+'</td></tr>';last=g;}
     var tid=p.status==='Task'?((p.log||[]).filter(function(l){return l.task;})[0]||{}).task:'';
-    h+='<tr><td class="c">'+p.no+'</td><td>'+esc(p.text).replace(/\n/g,'<br>')+(tid?'<br><small>Task: '+esc(tid)+'</small>':'')+'</td><td>'+esc(p.ownerName||'')+'</td><td class="c">'+esc(p.due?mnFmt(p.due):'')+'</td></tr>';});
-  h+='</table><div class="f">Commissioner<br>Salem City Municipal Corporation</div>';
+    h+='<tr><td class="c">'+p.no+'</td><td>'+esc(p.text).replace(/\n/g,'<br>')+(tid?'<br><small>Task: '+esc(tid)+'</small>':'')+'</td><td>'+esc(p.ownerName||'')+'</td>'+(ins?'':'<td class="c">'+esc(p.due?mnFmt(p.due):'')+'</td>')+'</tr>';});
+  h+='</table>'+(ins?'':'<div class="f">Commissioner<br>Salem City Municipal Corporation</div>');
   var css='@page{size:A4;margin:14mm}body{font-family:"Times New Roman",serif;font-size:12px;color:#000}h1{text-align:center;font-size:15px;margin:0}h2{text-align:center;font-size:13.5px;margin:4px 0 2px;text-transform:uppercase}.d{text-align:center;font-weight:bold;margin-bottom:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}td.c{text-align:center}tr.g td{background:#f3f3f3;font-weight:bold}tr{page-break-inside:avoid}.f{margin-top:30px;text-align:right;font-weight:bold}';
   var w=window.open('','_blank');if(!w){toast('Please allow pop-ups to print.','error');return;}
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(n.title+' '+n.date)+'</title><style>'+css+'</style></head><body>'+h+'<script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close();
@@ -12778,7 +12787,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v144',APP_VERSION_DATE='29 Nov 2026';
+var APP_VERSION='v146',APP_VERSION_DATE='29 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
