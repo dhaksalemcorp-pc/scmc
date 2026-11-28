@@ -5302,6 +5302,10 @@ function normalizeTaskList(data){
       isOverdue:(due&&new Date(due)<new Date()&&t.status!=='Done'&&t.status!=='Verified')?true:false});
   }
   outboxOverlay(out);
+  // v143: two tasks must never share one Task ID (that made officers open the wrong task).
+  // If it ever happens again, tell the Admin straight away.
+  var seenIDs={},dupIDs=[];out.forEach(function(t){if(seenIDs[t.taskID])dupIDs.push(t.taskID);seenIDs[t.taskID]=1;});
+  if(dupIDs.length&&S.user&&S.user.role==='Admin'&&!S._dupWarned){S._dupWarned=true;setTimeout(function(){toast('Warning: '+dupIDs.length+' Task ID(s) are shared by two tasks ('+dupIDs.slice(0,3).join(', ')+'). Please run the duplicate-ID fix.','error');},1500);}
   return out;
 }
 
