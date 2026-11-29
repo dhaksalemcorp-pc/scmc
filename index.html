@@ -4484,6 +4484,8 @@ function getHODSelectedDepts(){
 }
 function loadDashboard(){
   var role=S.user?S.user.role:'';
+  var gd0=id('greetDate');if(gd0)gd0.textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  var gn0=id('greetName');if(gn0&&S.user)gn0.textContent=String(S.user.name||'').split(' ')[0];
   if(role==='Officer'){loadOfficerDashboard();return;}
   if(role==='HOD'){loadHODDashboard();return;}
   if(role==='Supervision'){loadSupervisionDashboard();return;}
@@ -12965,7 +12967,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v147',APP_VERSION_DATE='29 Nov 2026';
+var APP_VERSION='v148',APP_VERSION_DATE='29 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
