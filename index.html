@@ -1698,6 +1698,12 @@ tbody tr:hover { background: var(--surface2); }
 .mn-new{background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:6px;vertical-align:middle}
 .mn-seen{border:0;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:#dcfce7;color:#166534;cursor:pointer;white-space:nowrap}.mn-seen.w{background:#fef3c7;color:#b45309}
 .mn-bar{height:7px;background:var(--surface2);border-radius:4px;margin-top:9px;overflow:hidden}.mn-bar i{display:block;height:100%;background:#16a34a}
+.pr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.pr-dates{display:flex;gap:6px;align-items:center}.pr-dates .f-ctrl{width:auto;padding:6px 8px}.pr-acts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.pr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.pr-kpis div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}.pr-kpis b{display:block;font-size:20px;color:var(--tx1)}.pr-kpis small{font-size:11.5px;color:var(--tx3);font-weight:700}.pr-kpis .g b{color:#16a34a}.pr-kpis .o b{color:#d97706}.pr-kpis .r b{color:#dc2626}
+.pr-card{display:flex;gap:12px}.pr-imgs{display:flex;flex-direction:column;gap:6px;flex:0 0 92px}.pr-imgs img,.pr-noimg{width:92px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer}.pr-noimg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:var(--tx3);background:var(--surface2);cursor:default}
+.pr-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed var(--border);border-radius:12px;min-height:120px;padding:10px;margin-bottom:10px;cursor:pointer;color:var(--tx2);font-size:13.5px}.pr-photo img{max-width:100%;max-height:220px;border-radius:8px}
+.pr-tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#92400e;margin-right:4px}
+@media(max-width:600px){.pr-acts{margin-left:0;width:100%}.pr-acts .btn{flex:1}.pr-kpis b{font-size:17px}.pr-imgs{flex-basis:72px}.pr-imgs img,.pr-noimg{width:72px;height:56px}}
 .mn-empty{text-align:center;padding:30px 10px;color:var(--tx3);font-size:14px}
 .mn-ghd{font-size:12px;font-weight:800;color:#0b1f45;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--border)}
 .mn-nrow{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:14px}.mn-nrow.cl{opacity:.6}
@@ -2576,6 +2582,7 @@ tbody tr:hover { background: var(--surface2); }
         <div class="mn-tabs" id="mnTabs">
           <button class="mn-tab" data-t="points" onclick="mnTab('points')"><span id="mnTabPtsL">My points</span> <b id="mnCntPts"></b></button>
           <button class="mn-tab" data-t="meet" onclick="mnTab('meet')">Meeting notes</button>
+          <button class="mn-tab" data-t="press" id="mnTabPress" style="display:none" onclick="mnTab('press')">&#128240; Press news</button>
           <button class="mn-tab" data-t="old" onclick="mnTab('old')">Photo notes (old)</button>
         </div>
         <div class="mn-acts" id="mnTopActs" style="display:none">
@@ -3187,6 +3194,34 @@ tbody tr:hover { background: var(--surface2); }
   </div>
 </div>
 <!-- v144 review -->
+<div class="modal-bg" id="mPress">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-hd"><span class="modal-title">&#128240; Add press news cutting</span><button class="modal-close" onclick="closeModal('mPress')"><span class="material-icons-round">close</span></button></div>
+    <div class="modal-body">
+      <label class="pr-photo" id="prPhotoBox" for="prPhotoIn"></label>
+      <input type="file" id="prPhotoIn" accept="image/*" style="display:none" onchange="prPhotoPick(this.files)">
+      <div class="f-row" style="display:flex;gap:8px">
+        <div style="flex:1"><label class="f-label">Newspaper *</label><input class="f-ctrl" id="prPaper" list="prPaperList" placeholder="Dinamalar, Thanthi…"><datalist id="prPaperList"></datalist></div>
+        <div style="flex:1"><label class="f-label">News date</label><input type="date" class="f-ctrl" id="prDate"></div>
+      </div>
+      <label class="f-label">Issue reported (one line) *</label>
+      <textarea class="f-ctrl" id="prIssue" rows="2" placeholder="e.g. Drain clogged, sewage on road near Ammapet bus stop"></textarea>
+      <div class="f-row" style="display:flex;gap:8px">
+        <div style="flex:2"><label class="f-label">Location</label><input class="f-ctrl" id="prLoc" placeholder="Street / area"></div>
+        <div style="flex:1"><label class="f-label">Zone</label><select class="f-ctrl" id="prZone"><option value="">—</option><option>Zone-1</option><option>Zone-2</option><option>Zone-3</option><option>Zone-4</option></select></div>
+        <div style="flex:1"><label class="f-label">Ward</label><input class="f-ctrl" id="prWard" inputmode="numeric" placeholder="No."></div>
+      </div>
+      <label class="f-label">Send to officer *</label>
+      <select class="f-ctrl" id="prOfficer"></select>
+      <div class="f-row" style="display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1"><label class="f-label">Report by (due)</label><input type="date" class="f-ctrl" id="prDue"></div>
+        <label style="flex:1;display:flex;gap:6px;align-items:center;font-weight:700;padding-bottom:10px"><input type="checkbox" id="prUrgent" checked> High priority</label>
+      </div>
+      <div style="font-size:12px;color:var(--tx3);margin-top:6px">The cutting is saved as the BEFORE photo. The officer must add an AFTER photo and one-line ATR to finish.</div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeModal('mPress')">Cancel</button><button class="btn btn-ghost" onclick="prSave(true)">Save &amp; add next</button><button class="btn btn-primary" onclick="prSave(false)">Save &amp; send</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="mMnReview">
   <div class="modal-box" style="max-width:820px">
     <div class="modal-hd"><span class="modal-title" id="mnRevTitle">Review</span><button class="modal-close" onclick="closeModal('mMnReview')"><span class="material-icons-round">close</span></button></div>
@@ -3401,7 +3436,7 @@ tbody tr:hover { background: var(--surface2); }
           <select class="f-sel" id="pu-priority"><option value="Medium">Normal</option><option value="High">🔴 Urgent</option></select>
         </div>
       </div>
-      <div class="f-group"><label class="f-label">Progress Remarks</label><textarea class="f-ctrl" id="pu-remarks" rows="3" placeholder="Describe progress, actions taken, or observations..."></textarea></div>
+      <div class="f-group"><label class="f-label" id="pu-remarks-l">Progress Remarks</label><textarea class="f-ctrl" id="pu-remarks" rows="3" placeholder="Describe progress, actions taken, or observations..."></textarea></div>
       <div class="f-group">
         <label class="f-label">Existing Photos</label>
         <div id="puExistingPhotos" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px">
@@ -7628,7 +7663,7 @@ function adminUpdateOpen(t,taskID){
   var pd=id('pu-desc');if(pd)pd.textContent=t.description.substring(0,150)+(t.description.length>150?'\u2026':'');
   var ps=id('pu-status');if(ps)ps.value=t.status||'Pending';
   var pp=id('pu-priority');if(pp)pp.value=t.priority||'Medium';
-  var pr=id('pu-remarks');if(pr)pr.value=t.officerRemarks||'';
+  var pr=id('pu-remarks');if(pr)pr.value=t.officerRemarks||'';prLabelRemarks(t);
   var pprev=id('photoPreview');if(pprev)pprev.innerHTML='';
   var pi=id('photoInput');if(pi)pi.value='';
   var dlr=id('driveLinkRow');if(dlr)dlr.classList.add('dn');
@@ -7834,6 +7869,144 @@ function mnFmt(y){return y?fDateShort(y):'';}
 function mnOfficers(){return ((S.lookup&&S.lookup.officers)||[]).filter(function(o){return o.role!=='Admin';});}
 function mnUser(id){var l=mnOfficers();for(var i=0;i<l.length;i++)if(String(l[i].userID)===String(id))return l[i];return null;}
 
+// ════════════════════════════════════════════════════════════
+// v147 PRESS NEWS → TASK → ATR (Action Taken Report)
+// ════════════════════════════════════════════════════════════
+var PR={from:'',to:'',items:null,loading:false,photo:null,papers:['Dinamalar','Daily Thanthi','Dinakaran','Dinamani','Malai Malar','Maalaimurasu','Tamil Murasu','Hindu Tamil Thisai','The Hindu','Times of India','The New Indian Express','Deccan Chronicle']};
+function prYmd(d){return new Date(d.getTime()+5.5*3600e3).toISOString().slice(0,10);}
+function prRange(k){
+  var t=new Date(),y=prYmd(t);
+  if(k==='today')return [y,y];
+  if(k==='yday'){var a=prYmd(new Date(t.getTime()-864e5));return [a,a];}
+  if(k==='week'){var w=new Date(t.getTime()-((t.getDay()+6)%7)*864e5);return [prYmd(w),y];}
+  if(k==='month')return [y.slice(0,8)+'01',y];
+  return [y,y];
+}
+function prQuick(k){var r=prRange(k);PR.from=r[0];PR.to=r[1];PR.quick=k;prLoad();}
+function prRender(w){
+  w=w||id('mnWrap');if(!w)return;
+  if(!PR.from){var r=prRange('week');PR.from=r[0];PR.to=r[1];PR.quick='week';}
+  var h='<div class="pr-bar"><div class="mn-chips" style="margin:0">'+[['today','Today'],['yday','Yesterday'],['week','This week'],['month','This month']].map(function(x){return '<button class="mn-chip'+(PR.quick===x[0]?' on':'')+'" onclick="prQuick(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>'
+    +'<div class="pr-dates"><input type="date" class="f-ctrl" id="prFrom" value="'+PR.from+'" onchange="PR.from=this.value;PR.quick=\'\';prLoad()"><span>to</span><input type="date" class="f-ctrl" id="prTo" value="'+PR.to+'" onchange="PR.to=this.value;PR.quick=\'\';prLoad()"></div>'
+    +'<div class="pr-acts"><button class="btn btn-ghost btn-sm" onclick="prBooklet()"><span class="material-icons-round mi">picture_as_pdf</span> ATR booklet</button><button class="btn btn-sm mn-b wa" style="flex:0 0 auto" onclick="prWhatsApp()"><span class="material-icons-round mi">chat</span> Summary</button><button class="btn btn-primary btn-sm" onclick="prAddOpen()"><span class="material-icons-round mi">add_a_photo</span> Add news cutting</button></div></div>';
+  if(!PR.items){h+='<div class="mn-empty"><div class="spinner" style="margin:0 auto 10px"></div>Loading press news…</div>';w.innerHTML=h;if(!PR.loading)prLoad();return;}
+  var it=PR.items,done=it.filter(function(x){return x.status==='Done'||x.status==='Verified';}).length,od=it.filter(function(x){return x.overdue;}).length;
+  h+='<div class="pr-kpis"><div><b>'+it.length+'</b><small>News items</small></div><div class="g"><b>'+done+'</b><small>Action taken</small></div><div class="o"><b>'+(it.length-done)+'</b><small>Pending</small></div><div class="r"><b>'+od+'</b><small>Overdue</small></div></div>';
+  if(!it.length)h+='<div class="mn-empty">No press news in this period. Tap <b>Add news cutting</b> to add one.</div>';
+  it.forEach(function(x){
+    var st=x.status==='Verified'?'<span class="mn-st cl">Verified</span>':x.status==='Done'?'<span class="mn-st dn">Action taken</span>':x.overdue?'<span class="mn-st" style="background:#fee2e2;color:#b91c1c">Overdue</span>':'<span class="mn-st op">Pending</span>';
+    h+='<div class="mn-card pr-card'+(x.overdue?' over':'')+'"><div class="pr-imgs">'+(x.before[0]?'<img src="'+htmlEsc(x.before[0])+'" onclick="window.open(this.src,\'_blank\')" alt="cutting">':'<div class="pr-noimg">No cutting</div>')
+      +(x.after[0]?'<img src="'+htmlEsc(x.after[0])+'" onclick="window.open(this.src,\'_blank\')" alt="after">':'<div class="pr-noimg">After photo<br>pending</div>')+'</div>'
+      +'<div style="flex:1;min-width:0"><div class="mn-card-hd"><span class="mn-sec gn">'+htmlEsc(x.newspaper)+'</span>'+htmlEsc(mnFmt(x.newsDate))+' · Item '+x.itemNo+st+'</div>'
+      +'<div class="mn-pt">'+htmlEsc(x.issue)+'</div>'
+      +'<div class="mn-meta">'+htmlEsc([x.location,x.zone,x.ward?'Ward '+x.ward:''].filter(Boolean).join(' · '))+'</div>'
+      +'<div class="mn-meta">→ <b>'+htmlEsc(x.officerName||'')+'</b>'+(x.due?' · due '+htmlEsc(mnFmt(x.due)):'')+'</div>'
+      +(x.atr?'<div class="mn-last"><b>ATR:</b> '+htmlEsc(x.atr)+'</div>':'')
+      +'<div class="mn-btns"><button class="btn mn-b" onclick="prATR(\''+x.taskID+'\')"><span class="material-icons-round mi">description</span> ATR PDF</button><button class="btn mn-b" onclick="mnOpenTask(\''+x.taskID+'\')"><span class="material-icons-round mi">assignment</span> Open task</button></div></div></div>';
+  });
+  w.innerHTML=h;
+}
+function prLabelRemarks(t){
+  var l=id('pu-remarks-l'),r=id('pu-remarks'),pn=t&&t.taskType==='Press News';
+  if(l)l.textContent=pn?'ATR – action taken (one line) *':'Progress Remarks';
+  if(r)r.placeholder=pn?'e.g. Drain desilted and cleaned on 28.11.2026; road patched':'Describe progress, actions taken, or observations...';
+}
+function prLoad(){
+  PR.loading=true;
+  gasCall('serverPressList',S.token,PR.from,PR.to).then(function(r){
+    PR.loading=false;
+    if(!r||!r.success){toast((r&&r.message)||'Could not load press news.','error');PR.items=[];}else PR.items=r.items||[];
+    if(MN.tab==='press')prRender();
+  }).catch(function(){PR.loading=false;});
+}
+// ── add a cutting ──
+function prAddOpen(){
+  PR.photo=null;
+  id('prPaperList').innerHTML=PR.papers.map(function(p){return '<option value="'+htmlEsc(p)+'">';}).join('');
+  if(!id('prDate').value)id('prDate').value=prYmd(new Date());
+  id('prOfficer').innerHTML='<option value="">— choose officer —</option>'+mnOfficers().slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name));}).map(function(o){return '<option value="'+htmlEsc(o.userID)+'">'+htmlEsc(o.name)+' — '+htmlEsc(o.designation||'')+(o.zone&&!/MAIN/i.test(o.zone)?' ('+htmlEsc(o.zone)+')':'')+'</option>';}).join('');
+  prResetItem();openModal('mPress');
+}
+function prResetItem(){
+  PR.photo=null;['prIssue','prLoc','prWard'].forEach(function(k){id(k).value='';});id('prOfficer').value='';id('prZone').value='';
+  id('prDue').value=prYmd(new Date(Date.now()+2*864e5));id('prUrgent').checked=true;
+  id('prPhotoBox').innerHTML='<span class="material-icons-round" style="font-size:34px;color:var(--tx3)">add_a_photo</span><div>Tap to take a photo of the cutting<br><small>or choose the image from WhatsApp / gallery</small></div>';
+  var f=id('prPhotoIn');if(f)f.value='';
+}
+function prPhotoPick(files){
+  var f=files&&files[0];if(!f)return;
+  var box=id('prPhotoBox');box.innerHTML='<div class="spinner"></div>';
+  compressForQueue(f).then(function(d){
+    if(!d){toast('Could not read that image. Please try another.','error');prResetItem();return;}
+    PR.photo=d;box.innerHTML='<img src="'+d+'" alt="cutting"><small>Tap to change</small>';
+  });
+}
+function prSave(next){
+  var d={newsDate:V('prDate'),newspaper:V('prPaper').trim(),issue:V('prIssue').trim(),location:V('prLoc').trim(),zone:V('prZone'),ward:V('prWard').trim(),officerID:V('prOfficer'),due:V('prDue'),urgent:id('prUrgent').checked};
+  if(!PR.photo){toast('Please add the photo of the newspaper cutting.','error');return;}
+  if(!d.newspaper){toast('Please choose the newspaper.','error');return;}
+  if(!d.issue){toast('Please write the issue reported (one line).','error');return;}
+  if(!d.officerID){toast('Please choose the officer.','error');return;}
+  var btns=document.querySelectorAll('#mPress .modal-ft .btn');btns.forEach(function(b){b.disabled=true;});
+  var photo=PR.photo;
+  toast('Saving…','info');
+  gasCall('serverPressAdd',S.token,d).then(function(r){
+    if(!r||!r.success){btns.forEach(function(b){b.disabled=false;});toast((r&&r.message)||'Could not save. Please try again.','error');return;}
+    return gasCall('serverAddTaskPhotosBatch',S.token,{taskID:r.taskID,photos:[photo],kinds:['Before']}).then(function(pr){
+      btns.forEach(function(b){b.disabled=false;});
+      if(!pr||!pr.success)toast('Task '+r.taskID+' created, but the cutting photo did not upload. Open the task and add it as a BEFORE photo.','error');
+      else toast('Item '+(r.itemNo||'')+' saved — task '+r.taskID+' sent to the officer.','ok');
+      S._taskSyncTime=null;S._fullList=null;
+      if(next){prResetItem();id('prIssue').focus();}else closeModal('mPress');
+      PR.items=null;if(MN.tab==='press')prRender();
+    });
+  }).catch(function(){btns.forEach(function(b){b.disabled=false;});toast('No internet — nothing was saved. Please try again.','error');});
+}
+// ── reports ──
+function prFind(tid){var l=PR.items||[];for(var i=0;i<l.length;i++)if(l[i].taskID===tid)return l[i];return null;}
+function prPage(x){
+  var esc=htmlEsc,img=function(u){return u?'<img src="'+esc(u)+'">':'';};
+  var dt=x.completedAt?new Date(x.completedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+  return '<div class="pg"><div class="t1">SALEM CITY MUNICIPAL CORPORATION / சேலம் மாநகராட்சி</div><div class="t2">ACTION TAKEN REPORT (ATR) – Press News / செய்திக்கான நடவடிக்கை அறிக்கை</div>'
+    +'<table class="dt"><tr><th>Newspaper &amp; date<small>நாளிதழ், தேதி</small></th><td>'+esc(x.newspaper)+', '+esc(mnFmt(x.newsDate))+'</td><th>Item No.<small>வரிசை எண்</small></th><td>'+x.itemNo+'</td></tr>'
+    +'<tr><th>Location<small>இடம்</small></th><td>'+esc(x.location||'')+'</td><th>Zone<small>மண்டலம்</small></th><td>'+esc(x.zone||'')+'</td></tr>'
+    +'<tr><th>Issue reported<small>செய்தி விவரம்</small></th><td>'+esc(x.issue)+'</td><th>Ward<small>வார்டு</small></th><td>'+esc(x.ward||'')+'</td></tr></table>'
+    +'<div class="lb"><b>BEFORE / பணிக்கு முன்</b> <span>(newspaper cutting or site photo before work)</span></div><div class="box">'+(x.before.length?x.before.slice(0,2).map(img).join(''):'')+'</div>'
+    +'<div class="lb"><b>AFTER / பணிக்கு பின்</b> <span>(geotagged photo – same spot and angle)</span></div><div class="box">'+(x.after.length?x.after.slice(0,2).map(img).join(''):'<span class="pend">Action pending</span>')+'</div>'
+    +'<div class="atr"><b>ATR / நடவடிக்கை (one line):</b> '+(x.atr?esc(x.atr):'<span class="pend">—</span>')+'</div>'
+    +'<table class="sg"><tr><th>Name / பெயர்</th><th>Designation / பதவி</th><th>Mobile &amp; Date / கைபேசி, தேதி</th></tr><tr><td>'+esc(x.officerName||'')+'</td><td>'+esc(x.designation||'')+'</td><td>'+esc([x.mobile,dt].filter(Boolean).join(' · '))+'</td></tr></table></div>';
+}
+var PR_CSS='@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Tamil",sans-serif;color:#000;margin:0;font-size:11px}.pg{page-break-after:always;min-height:270mm;display:flex;flex-direction:column}.pg:last-child{page-break-after:auto}'
+  +'.t1{text-align:center;font-weight:bold;font-size:14px}.t2{text-align:center;font-weight:bold;font-size:12px;margin:3px 0 8px}'
+  +'table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top}.dt th{background:#eee;width:22%;font-size:10.5px}.dt th small{display:block;font-weight:normal}.dt td{width:28%}'
+  +'.lb{margin:10px 0 4px}.lb span{color:#555;font-size:10px}.box{border:1px solid #000;flex:1;min-height:80mm;display:flex;gap:6px;align-items:center;justify-content:center;padding:4px;overflow:hidden}.box img{max-width:100%;max-height:85mm;object-fit:contain;flex:1;min-width:0}'
+  +'.pend{color:#999;font-style:italic}.atr{margin:10px 0;padding-bottom:4px;border-bottom:1px solid #000}.sg th{background:#eee;width:33%}.sg td{height:22px}'
+  +'.sum h1{text-align:center;font-size:14px;margin:0}.sum h2{text-align:center;font-size:12px;margin:3px 0 10px}.sum th{background:#e8eef7}.sum td.c{text-align:center}.ok{color:#15803d;font-weight:bold}.no{color:#b91c1c;font-weight:bold}';
+function prOpenPrint(title,html){
+  var w=window.open('','_blank');if(!w){toast('Please allow pop-ups to print.','error');return;}
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+htmlEsc(title)+'</title><style>'+PR_CSS+'</style></head><body>'+html
+    +'<script>var im=document.images,n=im.length,k=0;function go(){setTimeout(function(){window.print()},300);}if(!n)go();else for(var i=0;i<n;i++){if(im[i].complete){if(++k===n)go();}else{im[i].onload=im[i].onerror=function(){if(++k===n)go();};}}setTimeout(function(){if(k<n)go();},8000);<\/script></body></html>');
+  w.document.close();
+}
+function prATR(tid){var x=prFind(tid);if(!x)return;prOpenPrint('ATR_'+x.newsDate+'_Item'+x.itemNo,prPage(x));}
+function prBooklet(){
+  var it=(PR.items||[]).filter(function(x){return x.status!=='Deleted';});if(!it.length){toast('No press news in this period.','info');return;}
+  var esc=htmlEsc,period=PR.from===PR.to?mnFmt(PR.from):mnFmt(PR.from)+' to '+mnFmt(PR.to),done=it.filter(function(x){return x.status==='Done'||x.status==='Verified';}).length;
+  var s='<div class="pg sum"><h1>SALEM CITY MUNICIPAL CORPORATION / சேலம் மாநகராட்சி</h1><h2>Press News – Action Taken Report · '+esc(period)+'</h2>'
+    +'<p>Total news items: <b>'+it.length+'</b> &nbsp; · &nbsp; Action taken: <b class="ok">'+done+'</b> &nbsp; · &nbsp; Pending: <b class="no">'+(it.length-done)+'</b></p>'
+    +'<table><tr><th>#</th><th>Newspaper / Date</th><th>Issue reported</th><th>Zone / Ward</th><th>Officer</th><th>Status</th><th>ATR</th></tr>'
+    +it.map(function(x,i){var ok=x.status==='Done'||x.status==='Verified';return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(x.newspaper)+'<br>'+esc(mnFmt(x.newsDate))+' · #'+x.itemNo+'</td><td>'+esc(x.issue)+(x.location?'<br><small>'+esc(x.location)+'</small>':'')+'</td><td>'+esc([x.zone,x.ward?'W'+x.ward:''].filter(Boolean).join(' / '))+'</td><td>'+esc(x.officerName||'')+'</td><td class="'+(ok?'ok':'no')+'">'+(ok?'Done':x.overdue?'Overdue':'Pending')+'</td><td>'+esc(x.atr||'')+'</td></tr>';}).join('')+'</table></div>';
+  prOpenPrint('Press_News_ATR_'+PR.from+'_'+PR.to,s+it.map(prPage).join(''));
+}
+function prWhatsApp(){
+  var it=(PR.items||[]).filter(function(x){return x.status!=='Deleted';});if(!it.length){toast('No press news in this period.','info');return;}
+  var period=PR.from===PR.to?mnFmt(PR.from):mnFmt(PR.from)+' – '+mnFmt(PR.to),done=it.filter(function(x){return x.status==='Done'||x.status==='Verified';}).length;
+  var lines=it.map(function(x,i){var ok=x.status==='Done'||x.status==='Verified';return (i+1)+'. '+x.issue+' ('+x.newspaper+') → _'+(x.officerName||'')+'_ '+(ok?'✅'+(x.atr?' '+x.atr:''):x.overdue?'⚠ overdue':'⏳ pending');});
+  var txt='*Press news – action taken*\n'+period+' · '+it.length+' items · '+done+' done · '+(it.length-done)+' pending\n\n'+lines.join('\n');
+  if(txt.length>3300)txt=txt.slice(0,3250)+'\n…open TMS for the full list';
+  mnWaRaw(txt+'\n\n'+location.origin+location.pathname);
+}
+
 // ── open the Notes page ──
 function mnOpen(){
   var t=MN.tab||(mnTop()?'meet':'points');
@@ -7846,7 +8019,10 @@ function mnTab(t){
   var pg=id('page-photolog');if(pg)pg.classList.toggle('mn-on',t!=='old');
   document.querySelectorAll('#mnTabs .mn-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
   var w=id('mnWrap');if(w)w.style.display=t==='old'?'none':'';
-  var act=id('mnTopActs');if(act)act.style.display=mnTop()?'':'none';
+  var act=id('mnTopActs');if(act)act.style.display=(mnTop()&&t!=='press')?'':'none';
+  var tp=id('mnTabPress');if(tp)tp.style.display=mnTop()?'':'none';
+  if(t==='press'&&!mnTop()){t=MN.tab='points';}
+  if(t==='press'){prRender();return;}
   if(t==='old'){if(!MN.oldLoaded){MN.oldLoaded=true;loadPhotoLog();}return;}
   mnRender();
 }
@@ -7868,7 +8044,7 @@ function mnLogText(l){
   return '<b>'+htmlEsc(l.byName||'')+'</b> '+htmlEsc(w)+(l.t?(w?': ':'')+htmlEsc(l.t):'');
 }
 function mnRender(){
-  var w=id('mnWrap');if(!w||MN.tab==='old')return;
+  var w=id('mnWrap');if(!w||MN.tab==='old'||MN.tab==='press')return;
   var cnt=id('mnCntPts');if(cnt&&MN.data){var n=mnPts().filter(function(p){return p.status==='Open'&&(mnTop()||mnMine(p));}).length;cnt.textContent=n?n:'';}
   var lb=id('mnTabPtsL');if(lb)lb.textContent=mnTop()?'Pending points':'My points';
   if(!MN.data)return;
@@ -8400,6 +8576,7 @@ function passRowTags(t,wrap){
   function tag(txt,cls,title){var s=document.createElement('span');s.className='pd-tag '+cls;s.textContent=txt;if(title)s.title=title;wrap.appendChild(s);}
   if(t.passRet&&String(t.officerID)===me)tag('↩ Returned','pd-t-ret',t.passRet.by+': '+t.passRet.reason+(t.passRet.note?' — '+t.passRet.note:''));
   else if(t.team)tag('👥 My team','pd-t-team','You passed this to '+(t.officerName||''));
+  if(t.taskType==='Press News')tag('📰 Press','pr-tag','From a newspaper cutting — needs ATR + AFTER photo');
   if((t.passBack||0)>2)tag('⚠ Bounced '+t.passBack+'×','pd-t-bnc','Sent back '+t.passBack+' times — please give it to the right officer directly');
 }
 function passBannerHTML(tasks){
@@ -8458,7 +8635,7 @@ function officerUpdateOpen(t,taskID,isHOD){
   var pd=id('pu-desc');if(pd)pd.textContent=t.description.substring(0,150)+(t.description.length>150?'\u2026':'');
   var ps=id('pu-status');if(ps)ps.value=(t.status==='Done'?'Done':'In Progress');
   var pp=id('pu-priority');if(pp)pp.value=t.priority||'Medium';
-  var pr=id('pu-remarks');if(pr)pr.value=t.officerRemarks||'';
+  var pr=id('pu-remarks');if(pr)pr.value=t.officerRemarks||'';prLabelRemarks(t);
   var pprev=id('photoPreview');if(pprev)pprev.innerHTML='';
   var pi=id('photoInput');if(pi)pi.value='';
   var dlr=id('driveLinkRow');if(dlr)dlr.classList.add('dn');
@@ -8679,6 +8856,7 @@ function submitPhotoUpdate(){
   var pickedAfter=pickedPhotos.some(function(f){return photoKindOf(f)==='After';});
   var tTP=null;for(var tpi=0;tpi<S.tasks.length;tpi++){if(S.tasks[tpi].taskID===taskID){tTP=S.tasks[tpi];break;}}
   var isTappalTask=!!(tTP&&tTP.taskType==='Tappal');
+  if(tTP&&tTP.taskType==='Press News'&&status==='Done'&&!isAdminLikePU&&!String(remarks||'').trim()){toast('Please write the action taken (ATR) in one line before marking this press news Done.','error');var rr=id('pu-remarks');if(rr)rr.focus();return;}
   if(isTappalTask){ // v138: a tappal needs the reply document or a photo, either kind
     pickedAfter=pickedPhotos.length>0||pickedDocs.length>0;
     if(status==='Done'&&!isAdminLikePU&&!pickedAfter){
@@ -12787,7 +12965,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v146',APP_VERSION_DATE='29 Nov 2026';
+var APP_VERSION='v147',APP_VERSION_DATE='29 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
