@@ -1707,6 +1707,7 @@ tbody tr:hover { background: var(--surface2); }
 .po-dh{font-size:16px;font-weight:800;color:var(--tx1)}.po-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.po-tb th{text-align:left;color:var(--tx3);font-weight:700;width:34%;padding:5px 6px 5px 0;vertical-align:top}.po-tb td{padding:5px 0;color:var(--tx1)}
 .po-acts{display:flex;flex-wrap:wrap;gap:6px}.po-acts .btn.mn-b{flex:1 1 45%}.po-form{background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:10px}.po-hint{font-size:12px;color:var(--tx3);margin-top:4px}
 .po-imp{max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:8px}.po-imp table{width:100%;border-collapse:collapse;font-size:12.5px}.po-imp th{position:sticky;top:0;background:var(--surface2);text-align:left;padding:6px;font-size:11.5px;color:var(--tx3)}.po-imp td{padding:5px 6px;border-top:1px solid var(--border);vertical-align:top}.po-imp select{max-width:200px;font-size:12px;padding:3px}
+.po-x{border:1px solid var(--border);background:var(--surface);color:#b91c1c;border-radius:6px;width:26px;height:26px;cursor:pointer;font-weight:800}.po-x:hover{background:#fee2e2}
 .po-tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:#f3e8ff;color:#6b21a8;margin-right:4px}
 @media(max-width:600px){.po-row{flex-wrap:wrap}.po-l{flex:1 1 100%}.po-acts .btn.mn-b{flex:1 1 100%}}
 .pr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.pr-dates{display:flex;gap:6px;align-items:center}.pr-dates .f-ctrl{width:auto;padding:6px 8px}.pr-acts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
@@ -3231,10 +3232,17 @@ tbody tr:hover { background: var(--surface2); }
     <div class="modal-body">
       <div class="po-hint" style="margin-bottom:6px">Open the <b>SCMC Posts &amp; Charges List</b> → Posts tab → click any cell → <b>Ctrl+A</b> → <b>Ctrl+C</b>. Then click below and press <b>Ctrl+V</b>.</div>
       <textarea class="f-ctrl" id="poImpTxt" rows="5" placeholder="Paste the rows here…"></textarea>
-      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="poImportPreview()"><span class="material-icons-round mi">visibility</span> Check</button><label id="poImpRepWrap" style="display:none;font-size:13px"><input type="checkbox" id="poImpRep"> Replace the posts already loaded</label></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="poImportPreview()"><span class="material-icons-round mi">visibility</span> Check</button><label style="font-size:13px;font-weight:700"><input type="checkbox" id="poImpNoTA" checked onchange="if(PO.impAll)poImpRender()"> Leave out Technical Assistants (phase 1: up to AE / JE)</label><label id="poImpRepWrap" style="display:none;font-size:13px"><input type="checkbox" id="poImpRep"> Replace the posts already loaded</label></div>
       <div id="poImpPrev"></div>
     </div>
     <div class="modal-ft"><button class="btn btn-ghost" onclick="closeModal('mPostImp')">Cancel</button><button class="btn btn-primary" id="poImpGo" disabled onclick="poImportSave()">Load these posts</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="mPostDel">
+  <div class="modal-box" style="max-width:640px">
+    <div class="modal-hd"><span class="modal-title">Delete posts</span><button class="modal-close" onclick="closeModal('mPostDel')"><span class="material-icons-round">close</span></button></div>
+    <div class="modal-body"><div class="po-hint" style="margin-bottom:8px">Tick the posts to remove. Open tasks of a deleted post go to the post above it. Officers and their logins are not deleted.</div><div id="poDelBody"></div></div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeModal('mPostDel')">Cancel</button><button class="btn btn-primary" style="background:#dc2626;border-color:#dc2626" id="poDelGo" disabled onclick="poDelGo()">Delete</button></div>
   </div>
 </div>
 <div class="modal-bg" id="mPostLink">
@@ -7989,7 +7997,7 @@ function poRender(){
     +'<div class="mn-chips" style="margin:0">'+[['','Everyone'],['vacant','Vacant'],['charge','On charge'],['nologin','No login']].map(function(x){return '<button class="mn-chip'+(PO.show===x[0]?' on':'')+'" onclick="PO.show=\''+x[0]+'\';poRender()">'+x[1]+'</button>';}).join('')+'</div>'
     +'<input class="f-ctrl" id="poQ" placeholder="Search name, post, ward…" value="'+htmlEsc(PO.q)+'" oninput="PO.q=this.value;poRenderList()" style="max-width:220px;padding:7px 10px">'
     +'<div class="pr-acts"><button class="btn btn-ghost btn-sm" onclick="poReportPrint()"><span class="material-icons-round mi">print</span> Vacant &amp; charges</button>'
-    +(admin?'<button class="btn btn-ghost btn-sm" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import</button><button class="btn btn-primary btn-sm" onclick="poEditOpen(\'\')"><span class="material-icons-round mi">add</span> Add post</button>':'')+'</div></div>';
+    +(admin?'<button class="btn btn-ghost btn-sm" style="color:var(--c-red)" onclick="poDelOpen()"><span class="material-icons-round mi">delete_sweep</span> Delete posts</button><button class="btn btn-ghost btn-sm" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import</button><button class="btn btn-primary btn-sm" onclick="poEditOpen(\'\')"><span class="material-icons-round mi">add</span> Add post</button>':'')+'</div></div>';
   h+='<div id="poList"></div>';
   var un=(d.users||[]).filter(function(u){return u.status==='Active'&&!u.inPost&&u.role!=='Admin'&&u.role!=='Commissioner';});
   if(admin&&un.length){
@@ -8043,6 +8051,7 @@ function poOpen(pid){
       +(p.chargeID?'<button class="btn mn-b" onclick="poForm(\'endcharge\')"><span class="material-icons-round mi">undo</span> End charge</button>':'')
       +(p.status!=='Vacant'&&!p.holderActive?'<button class="btn mn-b g" onclick="poCreateLogin(\''+p.postID+'\')"><span class="material-icons-round mi">person_add</span> Create login for '+htmlEsc(p.holderName)+'</button>':'')
       +'<button class="btn mn-b" onclick="poEditOpen(\''+p.postID+'\')"><span class="material-icons-round mi">edit</span> Edit post</button>'
+      +'<button class="btn mn-b" style="color:var(--c-red)" onclick="poDeleteAsk([\''+p.postID+'\'])"><span class="material-icons-round mi">delete</span> Delete this post</button>'
       +'</div><div id="poForm"></div>';
   }
   id('poDetBody').innerHTML=h;openModal('mPost');
@@ -8068,7 +8077,7 @@ function poAct(kind,extra){
   gasCall('serverPostAct',S.token,d).then(function(r){
     if(b)b.disabled=false;
     if(!r||!r.success){toast((r&&r.message)||'Could not save.','error');return;}
-    toast('Saved.'+(r.moved?' '+r.moved+' open task'+(r.moved>1?'s':'')+' moved.':''),'ok');
+    toast((r.deleted?r.deleted+' post'+(r.deleted>1?'s':'')+' deleted.':'Saved.')+(r.moved?' '+r.moved+' open task'+(r.moved>1?'s':'')+' moved.':''),'ok');
     closeModal('mPost');closeModal('mPostEdit');S._taskSyncTime=null;S._fullList=null;
     poLoad();if(typeof loadLookup==='function')loadLookup();
   }).catch(function(){if(b)b.disabled=false;toast('No internet – nothing was saved.','error');});
@@ -8088,7 +8097,25 @@ function poEditSave(){
   if(!d.post){toast('Please write the post name.','error');return;}
   PO.sel=pid;poAct(d.action,d);
 }
-function poDelete(){var pid=V('peID'),p=poP(pid);if(!p)return;if(!confirm('Delete the post "'+p.label+'"? Use this only for a post that does not exist in Salem.'))return;PO.sel=pid;poAct('delete');}
+function poDelete(){var pid=V('peID');if(pid)poDeleteAsk([pid]);}
+// where the open tasks of deleted posts will go: the nearest post above that is kept
+function poKeptAbove(pid,del){var p=poP(pid),n=0,up=p?p.reportsTo:'';while(up&&del[up]&&n++<30){var q=poP(up);up=q?q.reportsTo:'';}return up?poP(up):null;}
+function poDeleteAsk(ids){
+  var del={};ids.forEach(function(x){del[x]=1;});
+  var lines=ids.map(function(x){var p=poP(x);if(!p)return '';var up=poKeptAbove(x,del);return '• '+p.label+(p.holderName?' ('+p.holderName+')':'')+(p.open?' – '+p.open+' open task(s) go to '+(up?up.label+(up.respName?' – '+up.respName:''):'nobody (they stay with the officer who has them)'):'');}).filter(Boolean);
+  var shown=lines.slice(0,25).join('\n')+(lines.length>25?'\n…and '+(lines.length-25)+' more':'');
+  if(!confirm('Delete '+ids.length+' post'+(ids.length>1?'s':'')+'?\n\n'+shown+'\n\nOfficers and their logins are NOT deleted. You can add a post again later.'))return;
+  PO.sel=ids.length===1?ids[0]:'';poAct(ids.length===1?'delete':'deleteMany',ids.length===1?null:{postIDs:ids});
+}
+function poDelOpen(){
+  var ps=(PO.data&&PO.data.posts)||[],h='<div class="mn-chips" style="margin-bottom:8px"><button class="mn-chip" onclick="poDelPick(function(p){return /^technical assistant/i.test(p.post);})">Select all TA</button><button class="mn-chip" onclick="poDelPick(function(p){return p.status===\'Vacant\'&&!p.chargeOn;})">Select vacant with no charge</button><button class="mn-chip" onclick="poDelPick(function(){return false;})">Clear</button></div><div class="po-imp" id="poDelList"><table>',last='';
+  ps.forEach(function(p){if(p.office!==last){h+='<tr><th colspan="3">'+htmlEsc(p.office)+'</th></tr>';last=p.office;}
+    h+='<tr><td><input type="checkbox" class="poDelCb" value="'+p.postID+'" onchange="poDelCount()"></td><td><b>'+htmlEsc(p.label)+'</b>'+(p.wards?' <small>W '+htmlEsc(p.wards)+'</small>':'')+'</td><td>'+(p.status==='Vacant'?'<span class="po-vac">Vacant</span>':htmlEsc(p.holderName||''))+(p.open?' <small>· '+p.open+' open</small>':'')+'</td></tr>';});
+  id('poDelBody').innerHTML=h+'</table></div>';poDelCount();openModal('mPostDel');
+}
+function poDelPick(fn){document.querySelectorAll('.poDelCb').forEach(function(cb){var p=poP(cb.value);cb.checked=!!(p&&fn(p));});poDelCount();}
+function poDelCount(){var n=document.querySelectorAll('.poDelCb:checked').length,b=id('poDelGo');if(b){b.disabled=!n;b.textContent=n?'Delete '+n+' post'+(n>1?'s':''):'Delete';}}
+function poDelGo(){var ids=Array.prototype.map.call(document.querySelectorAll('.poDelCb:checked'),function(cb){return cb.value;});if(ids.length){closeModal('mPostDel');poDeleteAsk(ids);}}
 function poUserOff(uid){
   var u=((PO.data&&PO.data.users)||[]).filter(function(x){return x.userID===uid;})[0];if(!u)return;
   if(!confirm('Turn off the login of '+u.name+'? He will not be able to log in.'+(u.openTasks?' He still has '+u.openTasks+' OPEN task(s) – they will stay with him until you give them to someone.':'')+' His old tasks stay in the records. You can turn the login on again in the Users tab.'))return;
@@ -8155,7 +8182,7 @@ function tidyApply(){
 }
 function poImportOpen(){
   if(PO.data&&PO.data.dupUsers&&PO.data.dupUsers.length){toast('First fix the logins that share the same ID (red box).','error');return;}
-  id('poImpTxt').value='';id('poImpPrev').innerHTML='';id('poImpGo').disabled=true;id('poImpRep').checked=false;
+  id('poImpTxt').value='';id('poImpPrev').innerHTML='';PO.impAll=null;PO.impDrop={};id('poImpGo').disabled=true;id('poImpRep').checked=false;
   id('poImpRepWrap').style.display=(PO.data&&PO.data.posts&&PO.data.posts.length)?'':'none';
   PO.imp=null;openModal('mPostImp');
 }
@@ -8231,21 +8258,27 @@ function poResolveUp(rows){
 function poImportPreview(){
   var rows=poParse(V('poImpTxt'));
   if(!rows.length){toast('Nothing found. Copy the rows from the Posts tab of the sheet and paste here.','error');return;}
-  var ups=poResolveUp(rows),st={mobile:0,name:0,similar:0,none:0};
-  poMatchAll(rows);
-  rows.forEach(function(r,i){
-    r.reportsTo=ups[i].idx;r.upGuess=ups[i].guess;r.label=poShort(r.post,r.office);
-    if(r.status!=='Vacant'&&r.holderName)st[r.how]++;
-  });
+  poMatchAll(rows); // match on the full list (charge holders may sit in rows that are left out)
+  rows.forEach(function(r,i){r._i=i;r.label=poShort(r.post,r.office);r.isTA=/^technical assistant/i.test(r.post);});
+  PO.impAll=rows;PO.impDrop={};poImpRender();
+}
+function poImpDrop(i){PO.impDrop[i]=!PO.impDrop[i];poImpRender();}
+function poImpRender(){
+  var all=PO.impAll||[],noTA=id('poImpNoTA')&&id('poImpNoTA').checked;
+  var rows=all.filter(function(r){return !PO.impDrop[r._i]&&!(noTA&&r.isTA);});
+  var left=all.length-rows.length,st={mobile:0,name:0,similar:0,none:0};
+  var ups=poResolveUp(rows);
+  rows.forEach(function(r,i){r.reportsTo=ups[i].idx;r.upGuess=ups[i].guess;if(r.status!=='Vacant'&&r.holderName)st[r.how]++;});
   PO.imp=rows;
-  var h='<div class="po-hint" style="margin:8px 0"><b>'+rows.length+'</b> posts · matched to a login: by mobile <b>'+st.mobile+'</b>, by name <b>'+(st.name+st.similar)+'</b> · <b>'+st.none+'</b> without a login (you can create them later). Check the names marked <span class="po-sim">check</span>.</div>'
-    +'<div class="po-imp"><table><tr><th>Post</th><th>Officer (sheet)</th><th>TMS login</th><th>Charge</th><th>Reports to</th></tr>'
+  var h='<div class="po-hint" style="margin:8px 0"><b>'+rows.length+'</b> posts will be loaded'+(left?' · <b>'+left+'</b> left out'+(noTA?' (Technical Assistants'+(Object.keys(PO.impDrop).some(function(k){return PO.impDrop[k];})?' + rows you removed':'')+')':''):'')+' · matched to a login: by mobile <b>'+st.mobile+'</b>, by name <b>'+(st.name+st.similar)+'</b> · <b>'+st.none+'</b> without a login. Check the names marked <span class="po-sim">check</span>. Press ✕ to leave a post out.</div>'
+    +'<div class="po-imp"><table><tr><th></th><th>Post</th><th>Officer (sheet)</th><th>TMS login</th><th>Charge</th><th>Reports to</th></tr>'
     +rows.map(function(r,i){
       var hsel=r.status==='Vacant'?'<span class="po-vac">Vacant</span>':(r.holderName?'<select onchange="PO.imp['+i+'].holderID=this.value">'+poUserOpts(r.holderID).replace('— choose officer —','— no login yet —')+'</select>'+(r.how==='similar'||r.how==='name'?' <span class="po-sim">check</span>':''):'—');
       var csel=r.chargeText?'<div style="font-size:11px">'+htmlEsc(r.chargeType)+': '+htmlEsc(r.chargeName)+'</div><select onchange="PO.imp['+i+'].chargeID=this.value">'+poUserOpts(r.chargeID).replace('— choose officer —','— not matched —')+'</select>'+(r.chow==='name'||r.chow==='similar'?' <span class="po-sim">check</span>':''):'—';
-      return '<tr><td><b>'+htmlEsc(r.label)+'</b>'+(r.wards?'<br><small>W '+htmlEsc(r.wards)+'</small>':'')+'</td><td>'+htmlEsc(r.holderName||'')+(r.holderMobile?'<br><small>'+htmlEsc(r.holderMobile)+'</small>':'')+'</td><td>'+hsel+'</td><td>'+csel+'</td><td>'+(r.reportsTo>=0?htmlEsc(rows[r.reportsTo].label)+(r.upGuess?' <span class="po-sim">guess</span>':''):'—')+'</td></tr>';
-    }).join('')+'</table></div>';
-  id('poImpPrev').innerHTML=h;id('poImpGo').disabled=false;
+      return '<tr><td><button class="po-x" title="Leave this post out" onclick="poImpDrop('+r._i+')">✕</button></td><td><b>'+htmlEsc(r.label)+'</b>'+(r.wards?'<br><small>W '+htmlEsc(r.wards)+'</small>':'')+'</td><td>'+htmlEsc(r.holderName||'')+(r.holderMobile?'<br><small>'+htmlEsc(r.holderMobile)+'</small>':'')+'</td><td>'+hsel+'</td><td>'+csel+'</td><td>'+(r.reportsTo>=0?htmlEsc(rows[r.reportsTo].label)+(r.upGuess?' <span class="po-sim">guess</span>':''):'—')+'</td></tr>';
+    }).join('')+'</table></div>'
+    +(left?'<div class="po-hint" style="margin-top:6px">Left out: '+all.filter(function(r){return rows.indexOf(r)<0;}).map(function(r){return '<a href="javascript:void(0)" onclick="'+(PO.impDrop[r._i]?'poImpDrop('+r._i+')':'id(\'poImpNoTA\').checked=false;poImpRender()')+'" title="Add back">'+htmlEsc(r.label)+(r.holderName?' – '+htmlEsc(r.holderName):'')+'</a>';}).join(', ')+'</div>':'');
+  id('poImpPrev').innerHTML=h;id('poImpGo').disabled=!rows.length;
 }
 function poImportSave(){
   if(!PO.imp)return;
@@ -13407,7 +13440,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v150',APP_VERSION_DATE='30 Nov 2026';
+var APP_VERSION='v151',APP_VERSION_DATE='30 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
