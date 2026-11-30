@@ -1703,6 +1703,7 @@ tbody tr:hover { background: var(--surface2); }
 .po-l{flex:0 0 32%;min-width:0}.po-l b{display:block;font-size:14px;color:var(--tx1)}.po-l small,.po-n small{font-size:11.5px;color:var(--tx3)}.po-w{flex:1;min-width:0;font-size:13.5px;color:var(--tx1);display:flex;flex-direction:column;gap:3px;align-items:flex-start}.po-n{flex:0 0 44px;text-align:center}.po-n b{display:block;font-size:16px;color:#1d4ed8}
 .po-pill{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:7px}.po-pill.ad{background:#f3e8ff;color:#6b21a8}.po-pill.ic{background:#ffedd5;color:#9a3412}.po-pill.up{background:#e0f2fe;color:#075985}.po-pill.no{background:#fee2e2;color:#b91c1c}
 .po-vac{color:#b91c1c;font-weight:800}.po-nl{font-size:10.5px;font-weight:800;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px}.po-sim{font-size:10.5px;font-weight:800;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:5px}
+.po-busy{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99999;display:none;align-items:center;justify-content:center}.po-busy>div{background:#fff;border-radius:14px;padding:22px 26px;text-align:center;max-width:300px;box-shadow:0 10px 40px rgba(0,0,0,.25)}.po-busy b{display:block;font-size:15px}.po-busy small{display:block;margin-top:6px;color:#64748b;font-size:12.5px;line-height:1.5}
 .po-un{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}.po-un small{display:block;color:var(--tx3);font-size:11.5px}
 .po-dh{font-size:16px;font-weight:800;color:var(--tx1)}.po-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.po-tb th{text-align:left;color:var(--tx3);font-weight:700;width:34%;padding:5px 6px 5px 0;vertical-align:top}.po-tb td{padding:5px 0;color:var(--tx1)}
 .po-acts{display:flex;flex-wrap:wrap;gap:6px}.po-acts .btn.mn-b{flex:1 1 45%}.po-form{background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:10px}.po-hint{font-size:12px;color:var(--tx3);margin-top:4px}
@@ -4064,6 +4065,11 @@ function gasCallInner(fn,args){
     // healthy-but-slow request). One retry at 10s (was a second FULL 30s
     // attempt). Worst case is now roughly 20s + 0.8s + 10s \u2248 31s total,
     // not the ~91s three-full-attempts-at-30s-each this used to allow.
+    // v152: big Posts/data jobs can take longer than 20s on the server. Waiting
+    // only 20s made the page give up (and then SEND THE SAME JOB AGAIN) while the
+    // server was still working — that looked like a freeze. These wait 2 minutes, no repeat.
+    if(GAS_SLOW[fn])return attempt(0,120000);
+    if(fn==='serverPostsBoard')return attempt(1,45000);
     return attempt(1,20000);
   }
 
@@ -4079,6 +4085,7 @@ function gasCallInner(fn,args){
     }
   });
 }
+var GAS_SLOW={serverPostAct:1,serverPostsLink:1,serverPostsImport:1,serverDataTidy:1,serverFixDupUsers:1};
 function id(x){return document.getElementById(x);}
 // v134: priority is shown as a simple Urgent / Normal (stored values stay High / Medium)
 function prLabel(p){return String(p)==='High'?'Urgent':'Normal';}
@@ -7968,6 +7975,14 @@ function poLoad(cb){
     PO.data=r;poRender();if(cb)cb();
   }).catch(function(){PO.loading=false;});
 }
+// v152: a clear "please wait" cover so nobody presses twice while the server works
+function poBusy(on,msg){
+  var c=id('poBusy');
+  if(!c){c=document.createElement('div');c.id='poBusy';c.className='po-busy';document.body.appendChild(c);}
+  if(on){c.innerHTML='<div><div class="spinner" style="margin:0 auto 12px"></div><b>'+htmlEsc(msg||'Saving…')+'</b><small>Please wait. Do not close or refresh.<br>Big changes can take up to a minute.</small></div>';c.style.display='flex';}
+  else c.style.display='none';
+}
+function poTakeBoard(r){if(r&&r.board&&r.board.success){PO.data=r.board;poRender();return true;}return false;}
 function poRespHTML(p){
   if(p.respMode==='holder')return '';
   if(p.respMode==='charge')return '<span class="po-pill '+(p.chargeType==='Additional charge'?'ad':'ic')+'">'+(p.chargeType==='Additional charge'?'Addl. charge':'In-charge')+': '+htmlEsc(p.chargeName)+(p.chargeTo?' · till '+htmlEsc(mnFmt(p.chargeTo)):'')+'</span>';
@@ -7995,14 +8010,16 @@ function poRender(){
   h+='<div class="pr-kpis" style="grid-template-columns:repeat(5,1fr)"><div><b>'+ps.length+'</b><small>Posts</small></div><div class="g"><b>'+(ps.length-vac.length)+'</b><small>Officer in post</small></div><div class="o"><b>'+chg.length+'</b><small>On charge</small></div><div class="r"><b>'+vacNo.length+'</b><small>Vacant, no charge</small></div><div><b>'+nol.length+'</b><small>No login yet</small></div></div>';
   h+='<div class="pr-bar"><div class="mn-chips" style="margin:0">'+[['','All']].concat(PO_OFFICES.map(function(o){return [o,o];})).map(function(x){return '<button class="mn-chip'+(PO.off===x[0]?' on':'')+'" onclick="PO.off=\''+x[0]+'\';poRender()">'+x[1]+'</button>';}).join('')+'</div>'
     +'<div class="mn-chips" style="margin:0">'+[['','Everyone'],['vacant','Vacant'],['charge','On charge'],['nologin','No login']].map(function(x){return '<button class="mn-chip'+(PO.show===x[0]?' on':'')+'" onclick="PO.show=\''+x[0]+'\';poRender()">'+x[1]+'</button>';}).join('')+'</div>'
-    +'<input class="f-ctrl" id="poQ" placeholder="Search name, post, ward…" value="'+htmlEsc(PO.q)+'" oninput="PO.q=this.value;poRenderList()" style="max-width:220px;padding:7px 10px">'
+    +'<input class="f-ctrl" id="poQ" placeholder="Search name, post, ward…" value="'+htmlEsc(PO.q)+'" oninput="PO.q=this.value;poRenderListD()" style="max-width:220px;padding:7px 10px">'
     +'<div class="pr-acts"><button class="btn btn-ghost btn-sm" onclick="poReportPrint()"><span class="material-icons-round mi">print</span> Vacant &amp; charges</button>'
     +(admin?'<button class="btn btn-ghost btn-sm" style="color:var(--c-red)" onclick="poDelOpen()"><span class="material-icons-round mi">delete_sweep</span> Delete posts</button><button class="btn btn-ghost btn-sm" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import</button><button class="btn btn-primary btn-sm" onclick="poEditOpen(\'\')"><span class="material-icons-round mi">add</span> Add post</button>':'')+'</div></div>';
   h+='<div id="poList"></div>';
-  var un=(d.users||[]).filter(function(u){return u.status==='Active'&&!u.inPost&&u.role!=='Admin'&&u.role!=='Commissioner';});
+  // v152: old / transferred officers – their open tasks can be handed to a post in one step
+  var un=(d.users||[]).filter(function(u){return !u.inPost&&u.role!=='Admin'&&u.role!=='Commissioner'&&(u.status==='Active'||u.openTasks>0);});
   if(admin&&un.length){
-    h+='<div class="card mt24"><div class="card-hd"><span class="card-title">Logins not in any post ('+un.length+')</span><span style="font-size:11.5px;color:var(--tx3)">Old or transferred officers? Turn off their login. Their old tasks stay in the records.</span></div><div class="card-bd">'
-      +un.sort(function(a,b){return (b.openTasks||0)-(a.openTasks||0);}).map(function(u){return '<div class="po-un"><div><b>'+htmlEsc(u.name)+'</b><small>'+htmlEsc([u.designation,u.zone,u.role].filter(Boolean).join(' · '))+'</small>'+(u.openTasks?'<small style="color:#b45309;font-weight:700">'+u.openTasks+' open task'+(u.openTasks>1?'s':'')+' – give them to the right post in Task Tracker (Edit → officer) before turning off</small>':'')+'</div><button class="btn btn-ghost btn-sm" onclick="poUserOff(\''+u.userID+'\')">Turn off login</button></div>';}).join('')+'</div></div>';
+    var withT=un.filter(function(u){return u.openTasks>0;}).length;
+    h+='<div class="card mt24"><div class="card-hd"><span class="card-title">Old officers / logins not in any post ('+un.length+')</span><span style="font-size:11.5px;color:var(--tx3)">'+(withT?withT+' of them still have open tasks. Press <b>Give tasks to a post</b> – the tasks go to whoever is in that post now.':'Old or transferred officers? Turn off their login. Their old tasks stay in the records.')+'</span></div><div class="card-bd">'
+      +un.sort(function(a,b){return (b.openTasks||0)-(a.openTasks||0);}).map(function(u){return '<div class="po-un"><div><b>'+htmlEsc(u.name)+'</b>'+(u.status!=='Active'?' <span class="po-nl">login off</span>':'')+'<small>'+htmlEsc([u.designation,u.zone,u.role].filter(Boolean).join(' · '))+'</small>'+(u.openTasks?'<small style="color:#b45309;font-weight:700">'+u.openTasks+' open task'+(u.openTasks>1?'s':'')+' still with this officer</small>':'')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(u.openTasks?'<button class="btn btn-primary btn-sm" onclick="poAdoptOpen(\''+u.userID+'\')"><span class="material-icons-round mi">move_up</span> Give tasks to a post</button>':'')+(u.status==='Active'?'<button class="btn btn-ghost btn-sm" onclick="poUserOff(\''+u.userID+'\')">Turn off login</button>':'')+'</div></div>';}).join('')+'</div></div>';
   }
   w.innerHTML=h;poRenderList();
 }
@@ -8030,6 +8047,7 @@ function poRenderList(){
   });
   l.innerHTML=h;
 }
+var poRenderListD=debounce(function(){poRenderList();},200);
 function poP(pid){var l=(PO.data&&PO.data.posts)||[];for(var i=0;i<l.length;i++)if(l[i].postID===pid)return l[i];return null;}
 function poUserOpts(sel,filter){
   var us=((PO.data&&PO.data.users)||[]).filter(function(u){return u.status==='Active'&&(!filter||filter(u));}).sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
@@ -8073,14 +8091,16 @@ function poAct(kind,extra){
   if(kind==='holder'){d.userID=V('poU');d.name=V('poNm').trim();d.mobile=V('poMb').trim();if(!d.userID&&!d.name){toast('Please choose the officer.','error');return;}}
   if(kind==='charge'){d.userID=V('poU');var c=document.querySelector('#poCT .mn-chip.on');d.type=c?c.getAttribute('data-v'):'In-charge';d.from=V('poFr');d.to=V('poTo');if(!d.userID){toast('Please choose the officer.','error');return;}}
   if(extra)for(var k in extra)d[k]=extra[k];
+  if(PO.busy)return;PO.busy=true;
   var b=id('poGo');if(b)b.disabled=true;
+  poBusy(true,kind==='delete'||kind==='deleteMany'?'Deleting posts…':kind==='adopt'?'Moving tasks…':'Saving…');
   gasCall('serverPostAct',S.token,d).then(function(r){
-    if(b)b.disabled=false;
-    if(!r||!r.success){toast((r&&r.message)||'Could not save.','error');return;}
+    PO.busy=false;poBusy(false);if(b)b.disabled=false;
+    if(!r||!r.success){toast((r&&r.message)||'Could not save.','error');if(/network|abort/i.test((r&&r.message)||''))poLoad();return;}
     toast((r.deleted?r.deleted+' post'+(r.deleted>1?'s':'')+' deleted.':'Saved.')+(r.moved?' '+r.moved+' open task'+(r.moved>1?'s':'')+' moved.':''),'ok');
     closeModal('mPost');closeModal('mPostEdit');S._taskSyncTime=null;S._fullList=null;
-    poLoad();if(typeof loadLookup==='function')loadLookup();
-  }).catch(function(){if(b)b.disabled=false;toast('No internet – nothing was saved.','error');});
+    if(!poTakeBoard(r))poLoad();if(typeof loadLookup==='function')loadLookup();
+  }).catch(function(){PO.busy=false;poBusy(false);if(b)b.disabled=false;toast('No internet – please check, then refresh the page.','error');});
 }
 function poEditOpen(pid){
   var p=pid?poP(pid):{office:PO.off||'Main Office',section:'',post:'',wards:'',reportsTo:'',remarks:''};
@@ -8116,6 +8136,36 @@ function poDelOpen(){
 function poDelPick(fn){document.querySelectorAll('.poDelCb').forEach(function(cb){var p=poP(cb.value);cb.checked=!!(p&&fn(p));});poDelCount();}
 function poDelCount(){var n=document.querySelectorAll('.poDelCb:checked').length,b=id('poDelGo');if(b){b.disabled=!n;b.textContent=n?'Delete '+n+' post'+(n>1?'s':''):'Delete';}}
 function poDelGo(){var ids=Array.prototype.map.call(document.querySelectorAll('.poDelCb:checked'),function(cb){return cb.value;});if(ids.length){closeModal('mPostDel');poDeleteAsk(ids);}}
+// v152: hand ALL open tasks of an old officer to a post (they go to whoever is responsible for it now)
+function poAdoptOpen(uid){
+  var u=((PO.data&&PO.data.users)||[]).filter(function(x){return x.userID===uid;})[0];if(!u)return;
+  var fam=poFam(u.designation),z=tidyZone(u.zone);
+  var ps=(PO.data.posts||[]).slice().sort(function(a,b){
+    function sc(p){return (poFamOK(p.post,u.designation)&&poFam(p.post)===fam?0:2)+(z&&p.office===z?0:1);}
+    return sc(a)-sc(b)||((a.seq||0)-(b.seq||0));});
+  var good=ps.filter(function(p){return poFam(p.post)===fam&&(!z||p.office===z);});
+  PO.adopt={uid:uid,name:u.name,active:u.status==='Active'};
+  var opt=function(p){return '<option value="'+p.postID+'">'+htmlEsc(p.label+(p.wards?' · Wards '+p.wards:'')+' → '+(p.respName||'nobody'))+'</option>';};
+  var h='<div class="po-det"><div class="po-dh">'+htmlEsc(u.name)+'</div><div class="mn-meta">'+htmlEsc([u.designation,u.zone].filter(Boolean).join(' · '))+' · <b>'+u.openTasks+' open task'+(u.openTasks>1?'s':'')+'</b></div></div>'
+    +'<label class="f-label">Which post did this officer sit in? (his tasks go to that post)</label>'
+    +'<select class="f-ctrl" id="poAdP" onchange="poAdoptShow()"><option value="">— choose post —</option>'
+    +(good.length?'<optgroup label="Best match">'+good.map(opt).join('')+'</optgroup>':'')
+    +'<optgroup label="All posts">'+ps.map(opt).join('')+'</optgroup></select>'
+    +'<div id="poAdInfo" class="po-hint" style="margin-top:8px"></div>'
+    +(u.status==='Active'?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="poAdOff" checked> Also turn off '+htmlEsc(u.name)+'\'s login (transferred / retired)</label>':'')
+    +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn btn-ghost" onclick="closeModal(\'mPost\')">Cancel</button><button class="btn btn-primary" id="poGo" disabled onclick="poAdoptGo()">Move '+u.openTasks+' task'+(u.openTasks>1?'s':'')+'</button></div>';
+  id('poDetBody').innerHTML=h;openModal('mPost');
+  if(good.length===1){id('poAdP').value=good[0].postID;poAdoptShow();}
+}
+function poAdoptShow(){
+  var p=poP(V('poAdP')),i=id('poAdInfo'),b=id('poGo');if(b)b.disabled=!p;
+  if(i)i.innerHTML=p?(p.respName?'The tasks will go to <b>'+htmlEsc(p.respName)+'</b>'+(p.respMode==='charge'?' (holding charge)':p.respMode==='up'?' (post vacant – officer above)':'')+'. Later, when this post changes hands, they move again by themselves.':'<span style="color:var(--c-red)">Nobody is responsible for this post yet – set an officer or charge first.</span>'):'';
+  if(b&&p&&!p.respName)b.disabled=true;
+}
+function poAdoptGo(){
+  var pid=V('poAdP');if(!pid||!PO.adopt)return;var off=id('poAdOff');
+  PO.sel=pid;poAct('adopt',{fromUserID:PO.adopt.uid,fromName:PO.adopt.name,turnOff:!!(off&&off.checked)});
+}
 function poUserOff(uid){
   var u=((PO.data&&PO.data.users)||[]).filter(function(x){return x.userID===uid;})[0];if(!u)return;
   if(!confirm('Turn off the login of '+u.name+'? He will not be able to log in.'+(u.openTasks?' He still has '+u.openTasks+' OPEN task(s) – they will stay with him until you give them to someone.':'')+' His old tasks stay in the records. You can turn the login on again in the Users tab.'))return;
@@ -8284,14 +8334,14 @@ function poImportSave(){
   if(!PO.imp)return;
   var miss=PO.imp.filter(function(r){return r.chargeText&&!r.chargeID;});
   if(miss.length&&!confirm(miss.length+' charge holder(s) are not matched to a login, so those charges will not be active until you set them. Continue?'))return;
-  var b=id('poImpGo');b.disabled=true;
+  var b=id('poImpGo');b.disabled=true;poBusy(true,'Loading posts…');
   var rows=PO.imp.map(function(r){return {office:r.office,section:r.section,post:r.post,wards:r.wards,reportsTo:r.reportsTo,status:r.status,holderID:r.holderID||'',holderName:r.holderName,holderMobile:r.holderMobile,chargeID:r.chargeID||'',chargeName:r.chargeName||'',chargeType:r.chargeText?r.chargeType:'',chargeFrom:r.chargeFrom,remarks:r.remarks};});
   gasCall('serverPostsImport',S.token,{rows:rows,replace:id('poImpRep').checked}).then(function(r){
-    b.disabled=false;
+    b.disabled=false;poBusy(false);
     if(!r||!r.success){toast((r&&r.message)||'Import failed.','error');return;}
     toast(r.count+' posts loaded. Next: link the open tasks.','ok');closeModal('mPostImp');PO.data=null;poLoad(function(){poLinkOpen();});
     if(typeof loadLookup==='function')loadLookup();
-  }).catch(function(){b.disabled=false;toast('No internet – nothing was saved.','error');});
+  }).catch(function(){b.disabled=false;poBusy(false);toast('No internet – please check, then refresh the page.','error');});
 }
 // ── Link open tasks to posts / move them ──
 function poLinkOpen(){
@@ -8303,15 +8353,15 @@ function poLinkOpen(){
       +(r.moves?'<p><b>'+r.moves+'</b> task'+(r.moves>1?'s':'')+' will move to the officer now responsible:</p><div class="po-imp"><table><tr><th>Task</th><th>Post</th><th>From → To</th><th>Why</th></tr>'+r.moveList.map(function(m){return '<tr><td>'+htmlEsc(m.taskID)+'</td><td>'+htmlEsc(m.post)+'</td><td>'+htmlEsc(m.from)+' → <b>'+htmlEsc(m.to)+'</b></td><td>'+htmlEsc(why[m.mode]||m.mode)+'</td></tr>';}).join('')+'</table></div>'+(r.moves>r.moveList.length?'<div class="po-hint">…and '+(r.moves-r.moveList.length)+' more</div>':''):'<p>No task needs to move.</p>')
       +(r.noPost&&r.noPost.length?'<p style="margin-top:10px">These officers have open tasks but are <b>not in any post</b>, so their tasks stay as they are:</p><div class="po-hint">'+r.noPost.map(function(x){return htmlEsc(x.name)+' ('+x.tasks+')';}).join(', ')+'</div>':'');
     id('poLinkBody').innerHTML=h;id('poLinkGo').disabled=!(r.link||r.moves);
-  });
+  }).catch(function(){id('poLinkBody').innerHTML='<div class="mn-empty" style="color:var(--c-red)">No internet. Please try again.</div>';});
 }
 function poLinkGo(){
-  var b=id('poLinkGo');b.disabled=true;
+  var b=id('poLinkGo');if(PO.busy)return;PO.busy=true;b.disabled=true;poBusy(true,'Linking and moving tasks…');
   gasCall('serverPostsLink',S.token,{dryRun:false}).then(function(r){
-    b.disabled=false;
-    if(!r||!r.success){toast((r&&r.message)||'Failed.','error');return;}
-    toast(r.link+' tasks linked'+(r.moves?', '+r.moves+' moved':'')+'.','ok');closeModal('mPostLink');S._taskSyncTime=null;S._fullList=null;poLoad();
-  }).catch(function(){b.disabled=false;toast('No internet – nothing was saved.','error');});
+    PO.busy=false;poBusy(false);b.disabled=false;
+    if(!r||!r.success){toast((r&&r.message)||'Failed.','error');poLoad();return;}
+    toast(r.link+' tasks linked'+(r.moves?', '+r.moves+' moved':'')+'.','ok');closeModal('mPostLink');S._taskSyncTime=null;S._fullList=null;if(!poTakeBoard(r))poLoad();
+  }).catch(function(){PO.busy=false;poBusy(false);b.disabled=false;toast('No internet – please check, then refresh the page.','error');});
 }
 // ── Task Entry: pick by post ──
 function poDeptKey(d){var k=String(d||'').toUpperCase().replace(/\s/g,'');return k==='WATERSUPPLY'?'ENGINEERING':k;}
@@ -13440,7 +13490,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v151',APP_VERSION_DATE='30 Nov 2026';
+var APP_VERSION='v152',APP_VERSION_DATE='30 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
