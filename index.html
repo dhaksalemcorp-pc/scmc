@@ -2522,6 +2522,8 @@ tbody tr:hover { background: var(--surface2); }
     <!-- SETTINGS -->
     <div class="page" id="page-settings">
       <div class="ph"><div class="ph-left"><h1>Settings</h1><p>System configuration</p></div></div>
+      <div class="card mb16" id="tidyCard"><div class="card-hd"><span class="card-title">&#129529; One style for all data</span><button class="btn btn-ghost btn-sm" onclick="tidyCheck()"><span class="material-icons-round mi">visibility</span> Check</button></div>
+        <div class="card-bd"><div style="font-size:13px;color:var(--tx2)">Zones: <b>Main Office</b>, <b>Zone-1 (Suramangalam)</b>, <b>Zone-2 (Hasthampatti)</b>, <b>Zone-3 (Ammapet)</b>, <b>Zone-4 (Kondalampatti)</b> · Names in Title case (Ram Kumar) · Designations &amp; departments in CAPITALS. New entries are saved this way automatically; <b>Check</b> shows what old data would change.</div><div id="tidyOut"></div></div></div>
       <div class="settings-g">
         <div class="card">
           <div class="card-hd"><span class="card-title">AI Keyword Mappings</span><button class="btn btn-primary btn-sm" onclick="showMappingModal()">+ Add</button></div>
@@ -3256,7 +3258,7 @@ tbody tr:hover { background: var(--surface2); }
       <textarea class="f-ctrl" id="prIssue" rows="2" placeholder="e.g. Drain clogged, sewage on road near Ammapet bus stop"></textarea>
       <div class="f-row" style="display:flex;gap:8px">
         <div style="flex:2"><label class="f-label">Location</label><input class="f-ctrl" id="prLoc" placeholder="Street / area"></div>
-        <div style="flex:1"><label class="f-label">Zone</label><select class="f-ctrl" id="prZone"><option value="">—</option><option>Zone-1</option><option>Zone-2</option><option>Zone-3</option><option>Zone-4</option></select></div>
+        <div style="flex:1"><label class="f-label">Zone</label><select class="f-ctrl" id="prZone"><option value="">—</option><option>Main Office</option><option>Zone-1 (Suramangalam)</option><option>Zone-2 (Hasthampatti)</option><option>Zone-3 (Ammapet)</option><option>Zone-4 (Kondalampatti)</option></select></div>
         <div style="flex:1"><label class="f-label">Ward</label><input class="f-ctrl" id="prWard" inputmode="numeric" placeholder="No."></div>
       </div>
       <label class="f-label">Send to officer *</label>
@@ -7925,13 +7927,17 @@ function mnUser(id){var l=mnOfficers();for(var i=0;i<l.length;i++)if(String(l[i]
 // v149 POSTS & CHARGES — a task goes to the chair, not the person
 // ════════════════════════════════════════════════════════════
 var PO={data:null,loading:false,off:'',show:'',q:'',imp:null,linkAfterUser:'',sel:''};
-var PO_OFFICES=['Main Office','Zone-1','Zone-2','Zone-3','Zone-4'];
+var PO_OFFICES=['Main Office','Zone-1 (Suramangalam)','Zone-2 (Hasthampatti)','Zone-3 (Ammapet)','Zone-4 (Kondalampatti)'];
+// v150: one style for zones everywhere (same rule as the server)
+function tidyZone(z){var s=String(z==null?'':z).trim();if(!s)return '';var u=s.toUpperCase(),m=/ZONE\s*[-–]?\s*(\d)/.exec(u),n=m?Number(m[1]):0;
+  if(!n){if(/SURAMANG/.test(u))n=1;else if(/ASTHAMP|HASTHAM|HASTAM/.test(u))n=2;else if(/AMMAP/.test(u))n=3;else if(/KONDAL/.test(u))n=4;}
+  if(n>=1&&n<=4)return PO_OFFICES[n];if(/^MAIN(\s*OFFICE)?$|^MO$|HEAD OFFICE/.test(u))return 'Main Office';return s;}
 var PO_SHORT=[[/^commissioner$/i,'Commissioner'],[/^deputy commissioner/i,'DC'],[/^assistant commissioner \(personnel\)/i,'AC (P)'],[/^assistant commissioner \(revenue\)/i,'AC (Revenue)'],[/^assistant commissioner \(accounts\)/i,'AC (Accounts)'],[/^assistant commissioner/i,'AC'],[/public relations/i,'PRO'],[/^personal assistant/i,'PA'],[/^council secretary/i,'Council Secretary'],[/^assistant city health officer/i,'ACHO'],[/^city health officer/i,'CHO'],[/^veterinary/i,'VMO'],[/^sanitary officer/i,'SO'],[/^sanitary inspector/i,'SI'],[/^entomologist/i,'Entomologist'],[/^city engineer/i,'City Engineer'],[/^zonal engineer/i,'EE'],[/^electrical superintendent/i,'Electrical Supdt'],[/^assistant executive engineer/i,'AEE'],[/^assistant engineer \(planning\)/i,'AE (Planning)'],[/^assistant engineer \/ junior engineer/i,'AE/JE'],[/^junior engineer \(auto/i,'JE (Auto/Mech)'],[/^technical assistant \(ugss\)/i,'TA (UGSS)'],[/^technical assistant/i,'TA'],[/^draughtsman/i,'Draughtsman'],[/^assistant city planner/i,'ACP'],[/^city planner/i,'City Planner'],[/^planning inspector/i,'Planning Inspector']];
 function poShort(post,office){
   var t=String(post||'').trim(),s='',m=/^deputy city engineer[^–\-]*[–\-]\s*(.+)$/i.exec(t);
   if(m)s='EE – '+m[1];else if(/^deputy city engineer/i.test(t))s='Deputy City Engineer';
   else for(var i=0;i<PO_SHORT.length;i++)if(PO_SHORT[i][0].test(t)){s=PO_SHORT[i][1];break;}
-  if(!s)s=t;var o=String(office||'');return(o&&!/main/i.test(o))?s+' '+o:s;
+  if(!s)s=t;var zn=/zone\s*-?\s*(\d)/i.exec(String(office||''));return zn?s+' Zone-'+zn[1]:s;
 }
 function poTop(){return !!(S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'||/DEPUTY COMMISSIONER/i.test(S.user.designation||'')));}
 function poIsAdmin(){return !!(S.user&&S.user.role==='Admin');}
@@ -8097,7 +8103,7 @@ function poCreateLogin(pid){
     var pick=function(selId,want){var s=id(selId);if(!s||!want)return;var W=String(want).toUpperCase();for(var i=0;i<s.options.length;i++){var o=String(s.options[i].value).toUpperCase();if(o&&(o===W||o.indexOf(W)>=0||W.indexOf(o)>=0)){s.value=s.options[i].value;return;}}};
     pick('mu-desig',String(p.post).replace(/\s*\(.*$/,'').replace(/ \/.*/,''));
     pick('mu-dept',String(p.section).toUpperCase().replace(/\s/g,'')==='TOWNPLANNING'?'TOWNPLANNING':p.section);
-    var z=/zone-(\d)/i.exec(p.office);pick('mu-zone',z?'ZONE-'+z[1]:'MAIN OFFICE');
+    pick('mu-zone',tidyZone(p.office));
     var r=id('mu-role');if(r){r.value='Officer';if(r.onchange)r.onchange();}
     toast('Check the details, type a password, and Save. The login will be linked to '+p.label+'.','info');
   },400);
@@ -8127,6 +8133,25 @@ function poFixDupOpen(){
     if(!confirm(msg))return;
     gasCall('serverFixDupUsers',S.token,{dryRun:false}).then(function(r2){if(r2&&r2.success){toast('Fixed: '+r2.fixed+' login(s) got a new ID.','ok');PO.data=null;poLoad();if(typeof loadLookup==='function')loadLookup();}else toast((r2&&r2.message)||'Failed.','error');});
   });
+}
+function tidyCheck(){
+  var o=id('tidyOut');o.innerHTML='<div class="mn-empty"><div class="spinner" style="margin:0 auto 10px"></div>Checking… (nothing is changed)</div>';
+  gasCall('serverDataTidy',S.token,{dryRun:true}).then(function(r){
+    if(!r||!r.success){o.innerHTML='<div style="color:var(--c-red)">'+htmlEsc((r&&r.message)||'Failed')+'</div>';return;}
+    if(!r.total){o.innerHTML='<p style="margin-top:10px;color:#15803d;font-weight:700">✅ All data already follows one style.</p>'+(r.unknownZones.length?'<p class="po-hint">Zone values not recognised (left as they are): '+r.unknownZones.map(htmlEsc).join(', ')+'</p>':'');return;}
+    o.innerHTML='<p style="margin-top:10px"><b>'+r.total+'</b> cells will be changed:</p><div class="po-imp"><table><tr><th>Sheet</th><th>Column</th><th>Changes</th><th>Examples</th></tr>'
+      +r.report.map(function(x){return '<tr><td>'+htmlEsc(x.sheet)+'</td><td>'+htmlEsc(x.column)+'</td><td>'+x.changes+'</td><td>'+x.samples.map(htmlEsc).join('<br>')+'</td></tr>';}).join('')+'</table></div>'
+      +(r.unknownZones.length?'<p class="po-hint">Zone values not recognised (left as they are): '+r.unknownZones.map(htmlEsc).join(', ')+'</p>':'')
+      +'<div class="mn-btns"><button class="btn btn-primary" id="tidyGo" onclick="tidyApply()">Apply – make all data one style</button></div>';
+  });
+}
+function tidyApply(){
+  if(!confirm('Change the data to one style now? Only spelling/capitals change – no task, officer or date is changed.'))return;
+  var b=id('tidyGo');if(b)b.disabled=true;
+  gasCall('serverDataTidy',S.token,{dryRun:false}).then(function(r){
+    if(!r||!r.success){if(b)b.disabled=false;toast((r&&r.message)||'Failed.','error');return;}
+    toast(r.total+' cells changed to one style.','ok');S._taskSyncTime=null;S._fullList=null;if(typeof loadLookup==='function')loadLookup();tidyCheck();
+  }).catch(function(){if(b)b.disabled=false;toast('No internet – nothing was saved.','error');});
 }
 function poImportOpen(){
   if(PO.data&&PO.data.dupUsers&&PO.data.dupUsers.length){toast('First fix the logins that share the same ID (red box).','error');return;}
@@ -8173,7 +8198,7 @@ function poParse(txt){
     if(!cols){cols={};var base=/^\d+$/.test(c[0])?1:0;want.forEach(function(w,i){cols[w]=base+i;});}
     var g=function(w){return cols[w]===undefined?'':(c[cols[w]]||'');};
     if(!g('post')||!g('office'))return;
-    rows.push({office:g('office'),section:g('section'),post:g('post'),wards:g('wards'),reportsText:g('reports'),holderName:g('officer'),holderMobile:g('mobile').replace(/\D/g,''),status:/vacant/i.test(g('status'))?'Vacant':'Regular',chargeText:g('charge held'),chargeType:g('charge type'),chargeFrom:g('charge from'),remarks:g('remarks')});
+    rows.push({office:tidyZone(g('office')),section:g('section'),post:g('post'),wards:g('wards'),reportsText:g('reports'),holderName:g('officer'),holderMobile:g('mobile').replace(/\D/g,''),status:/vacant/i.test(g('status'))?'Vacant':'Regular',chargeText:g('charge held'),chargeType:g('charge type'),chargeFrom:g('charge from'),remarks:g('remarks')});
   });
   return rows;
 }
@@ -8259,7 +8284,7 @@ function poLinkGo(){
 function poDeptKey(d){var k=String(d||'').toUpperCase().replace(/\s/g,'');return k==='WATERSUPPLY'?'ENGINEERING':k;}
 function poTaskOptions(dept){
   var ps=poLookup();if(!ps.length)return null;
-  var key=poDeptKey(dept),zone=V('t-zone'),zn=(/ZONE-(\d)/i.exec(zone)||[])[1],want=zn?'Zone-'+zn:(zone?'Main Office':'');
+  var key=poDeptKey(dept),want=tidyZone(V('t-zone'));
   var list=ps.filter(function(p){return poDeptKey(p.section)===key;});
   if(!list.length)return null;
   list.sort(function(a,b){return (a.office===want?0:1)-(b.office===want?0:1);});
@@ -13382,7 +13407,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v149',APP_VERSION_DATE='30 Nov 2026';
+var APP_VERSION='v150',APP_VERSION_DATE='30 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
