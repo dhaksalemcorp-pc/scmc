@@ -1698,6 +1698,17 @@ tbody tr:hover { background: var(--surface2); }
 .mn-new{background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:6px;vertical-align:middle}
 .mn-seen{border:0;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:#dcfce7;color:#166534;cursor:pointer;white-space:nowrap}.mn-seen.w{background:#fef3c7;color:#b45309}
 .mn-bar{height:7px;background:var(--surface2);border-radius:4px;margin-top:9px;overflow:hidden}.mn-bar i{display:block;height:100%;background:#16a34a}
+.po-off{font-size:15px;font-weight:800;color:var(--tx1);margin:16px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--border)}.po-sec{font-size:11px;font-weight:800;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
+.po-row{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:6px;cursor:pointer}.po-row:hover{border-color:#93c5fd}
+.po-l{flex:0 0 32%;min-width:0}.po-l b{display:block;font-size:14px;color:var(--tx1)}.po-l small,.po-n small{font-size:11.5px;color:var(--tx3)}.po-w{flex:1;min-width:0;font-size:13.5px;color:var(--tx1);display:flex;flex-direction:column;gap:3px;align-items:flex-start}.po-n{flex:0 0 44px;text-align:center}.po-n b{display:block;font-size:16px;color:#1d4ed8}
+.po-pill{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:7px}.po-pill.ad{background:#f3e8ff;color:#6b21a8}.po-pill.ic{background:#ffedd5;color:#9a3412}.po-pill.up{background:#e0f2fe;color:#075985}.po-pill.no{background:#fee2e2;color:#b91c1c}
+.po-vac{color:#b91c1c;font-weight:800}.po-nl{font-size:10.5px;font-weight:800;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px}.po-sim{font-size:10.5px;font-weight:800;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:5px}
+.po-un{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}.po-un small{display:block;color:var(--tx3);font-size:11.5px}
+.po-dh{font-size:16px;font-weight:800;color:var(--tx1)}.po-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.po-tb th{text-align:left;color:var(--tx3);font-weight:700;width:34%;padding:5px 6px 5px 0;vertical-align:top}.po-tb td{padding:5px 0;color:var(--tx1)}
+.po-acts{display:flex;flex-wrap:wrap;gap:6px}.po-acts .btn.mn-b{flex:1 1 45%}.po-form{background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:10px}.po-hint{font-size:12px;color:var(--tx3);margin-top:4px}
+.po-imp{max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:8px}.po-imp table{width:100%;border-collapse:collapse;font-size:12.5px}.po-imp th{position:sticky;top:0;background:var(--surface2);text-align:left;padding:6px;font-size:11.5px;color:var(--tx3)}.po-imp td{padding:5px 6px;border-top:1px solid var(--border);vertical-align:top}.po-imp select{max-width:200px;font-size:12px;padding:3px}
+.po-tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:#f3e8ff;color:#6b21a8;margin-right:4px}
+@media(max-width:600px){.po-row{flex-wrap:wrap}.po-l{flex:1 1 100%}.po-acts .btn.mn-b{flex:1 1 100%}}
 .pr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.pr-dates{display:flex;gap:6px;align-items:center}.pr-dates .f-ctrl{width:auto;padding:6px 8px}.pr-acts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .pr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.pr-kpis div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}.pr-kpis b{display:block;font-size:20px;color:var(--tx1)}.pr-kpis small{font-size:11.5px;color:var(--tx3);font-weight:700}.pr-kpis .g b{color:#16a34a}.pr-kpis .o b{color:#d97706}.pr-kpis .r b{color:#dc2626}
 .pr-card{display:flex;gap:12px}.pr-imgs{display:flex;flex-direction:column;gap:6px;flex:0 0 92px}.pr-imgs img,.pr-noimg{width:92px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer}.pr-noimg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:var(--tx3);background:var(--surface2);cursor:default}
@@ -2487,11 +2498,14 @@ tbody tr:hover { background: var(--surface2); }
     <div class="page" id="page-users">
       <div class="ph">
         <div class="ph-left"><h1>User Management</h1><p>Manage accounts and access rights</p></div>
-        <div class="ph-actions">
+        <div class="ph-actions" id="umUserActs">
           <button class="btn btn-ghost btn-sm" onclick="showBulkImport()"><span class="material-icons-round mi">upload_file</span> Bulk Import</button>
           <button class="btn btn-primary" onclick="showUserModal()"><span class="material-icons-round mi">person_add</span> Add User</button>
         </div>
       </div>
+      <div class="mn-tabs" id="umTabs" style="margin-bottom:14px;max-width:420px"><button class="mn-tab on" data-t="users" onclick="umTab('users')">Users (logins)</button><button class="mn-tab" data-t="posts" onclick="umTab('posts')">Posts &amp; Charges</button></div>
+      <div id="umPosts" style="display:none"><div id="poWrap"></div></div>
+      <div id="umUsers">
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
         <div class="search-wrap" style="width:260px">
           <span class="material-icons-round mi-prefix">search</span>
@@ -2502,6 +2516,7 @@ tbody tr:hover { background: var(--surface2); }
         <span class="c-muted" id="userCount" style="font-size:12px;white-space:nowrap;margin-left:auto">&#8212;</span>
       </div>
       <div id="userGroupsWrap"></div>
+      </div>
     </div>
 
     <!-- SETTINGS -->
@@ -2820,6 +2835,7 @@ tbody tr:hover { background: var(--surface2); }
       </div>
       <div class="card pd-bnc-card" id="rvBounced" style="display:none;margin-bottom:24px"></div>
       <div class="card" id="rvMnCard" style="display:none;margin-bottom:24px"></div>
+      <div class="card" id="rvPoCard" style="margin-bottom:24px;display:none"><div class="card-bd" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="material-icons-round" style="color:#7c3aed">event_seat</span><div style="flex:1;min-width:200px"><b>Vacant posts &amp; charges</b><div style="font-size:12.5px;color:var(--tx3)">Which posts are vacant, who holds the charge, and how much work is waiting on them.</div></div><button class="btn btn-ghost btn-sm" onclick="poReportPrint()"><span class="material-icons-round mi">print</span> Print list</button></div></div>
       <div class="card"><div class="card-hd"><span class="card-title">&#128101; Workload by officer</span><span id="rvWorkloadNote" style="font-size:11.5px;color:var(--tx3)"></span></div>
         <div class="card-bd" id="rvWorkload"><div style="color:var(--tx3);font-size:13px">Loading…</div></div></div>
       <div class="card mt24"><div class="card-hd"><span class="card-title">&#129529; Backlog clean-up</span><span id="rvBacklogCount" style="font-size:11.5px;color:var(--tx3)"></span></div>
@@ -3194,6 +3210,38 @@ tbody tr:hover { background: var(--surface2); }
   </div>
 </div>
 <!-- v144 review -->
+<div class="modal-bg" id="mPost">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-hd"><span class="modal-title">Post</span><button class="modal-close" onclick="closeModal('mPost')"><span class="material-icons-round">close</span></button></div>
+    <div class="modal-body" id="poDetBody"></div>
+  </div>
+</div>
+<div class="modal-bg" id="mPostEdit">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-hd"><span class="modal-title">Post details</span><button class="modal-close" onclick="closeModal('mPostEdit')"><span class="material-icons-round">close</span></button></div>
+    <div class="modal-body" id="poEditBody"></div>
+    <div class="modal-ft"><button class="btn btn-ghost" id="peDel" style="color:var(--c-red);margin-right:auto" onclick="poDelete()">Delete post</button><button class="btn btn-ghost" onclick="closeModal('mPostEdit')">Cancel</button><button class="btn btn-primary" id="poGo" onclick="poEditSave()">Save</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="mPostImp">
+  <div class="modal-box" style="max-width:980px">
+    <div class="modal-hd"><span class="modal-title">Import posts from the sheet</span><button class="modal-close" onclick="closeModal('mPostImp')"><span class="material-icons-round">close</span></button></div>
+    <div class="modal-body">
+      <div class="po-hint" style="margin-bottom:6px">Open the <b>SCMC Posts &amp; Charges List</b> → Posts tab → click any cell → <b>Ctrl+A</b> → <b>Ctrl+C</b>. Then click below and press <b>Ctrl+V</b>.</div>
+      <textarea class="f-ctrl" id="poImpTxt" rows="5" placeholder="Paste the rows here…"></textarea>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="poImportPreview()"><span class="material-icons-round mi">visibility</span> Check</button><label id="poImpRepWrap" style="display:none;font-size:13px"><input type="checkbox" id="poImpRep"> Replace the posts already loaded</label></div>
+      <div id="poImpPrev"></div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeModal('mPostImp')">Cancel</button><button class="btn btn-primary" id="poImpGo" disabled onclick="poImportSave()">Load these posts</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="mPostLink">
+  <div class="modal-box" style="max-width:820px">
+    <div class="modal-hd"><span class="modal-title">Link open tasks to posts</span><button class="modal-close" onclick="closeModal('mPostLink')"><span class="material-icons-round">close</span></button></div>
+    <div class="modal-body" id="poLinkBody"></div>
+    <div class="modal-ft"><button class="btn btn-ghost" onclick="closeModal('mPostLink')">Not now</button><button class="btn btn-primary" id="poLinkGo" disabled onclick="poLinkGo()">Link &amp; move</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="mPress">
   <div class="modal-box" style="max-width:560px">
     <div class="modal-hd"><span class="modal-title">&#128240; Add press news cutting</span><button class="modal-close" onclick="closeModal('mPress')"><span class="material-icons-round">close</span></button></div>
@@ -5434,7 +5482,7 @@ function normalizeTaskList(data){
       photoCount:(typeof t.photoCount==='number'?t.photoCount:0),
       docCount:(typeof t.docCount==='number'?t.docCount:0),
       sourceNoteID:String(t.sourceNoteID||''),
-      seenAt:String(t.seenAt||''),
+      seenAt:String(t.seenAt||''),postID:String(t.postID||''),
       team:!!t.team,passPath:t.passPath||'',passBack:t.passBack||0,passRet:t.passRet||null,passFrom:t.passFrom||null, // v141
       isOverdue:(due&&new Date(due)<new Date()&&t.status!=='Done'&&t.status!=='Verified')?true:false});
   }
@@ -5536,6 +5584,7 @@ function rvDatePlus(days){var d=new Date(Date.now()+days*86400000);return d.getF
 function loadReviewPage_v140hook(){try{loadDashInspection();}catch(e){}}
 function loadReviewPage(force){
   loadReviewPage_v140hook(); // v140: weekly inspection counts for the workload list
+  var rpc=id('rvPoCard');if(rpc)rpc.style.display=(poTop()&&poLookup().length)?'':'none'; // v149
   if(!force&&RV.tasks.length&&(Date.now()-RV.loadedAt)<120000){rvRenderAll();return;}
   var w=id('rvWorkload');if(w)w.innerHTML='<div style="color:var(--tx3);font-size:13px">Loading all open tasks…</div>';
   gasCall('serverGetTasks',S.token,{days:0,fullDescription:true}).then(function(r){
@@ -6797,9 +6846,9 @@ function buildHODRows(tasks, canReassign){
 function switchTaskTab(tab,btn){var tabs=document.querySelectorAll('#taskTabs .tab');for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('active');btn.classList.add('active');var tm=id('tab-manual'),ta=id('tab-ai');if(tm)tm.classList.toggle('dn',tab!=='manual');if(ta)ta.classList.toggle('dn',tab!=='ai');}
 function getTaskForm(){
   // Officer comes from the MO multi-officer list (first officer for single-save)
-  var officerID='', officerName='', designation='';
+  var officerID='', officerName='', designation='', postID='';
   if(MO.officers.length>0){
-    officerID=MO.officers[0].officerID||'';
+    officerID=MO.officers[0].officerID||'';postID=MO.officers[0].postID||'';
     officerName=MO.officers[0].officerName||'';
     designation=MO.officers[0].designation||'';
   }
@@ -6818,7 +6867,8 @@ function getTaskForm(){
     description:V('t-desc'),
     dueDate:V('t-due'),
     attachmentURL:V('t-attach'),
-    source:'Manual'
+    source:'Manual',
+    postID:postID
   };
 }
 function validateTask(d){
@@ -7872,6 +7922,361 @@ function mnOfficers(){return ((S.lookup&&S.lookup.officers)||[]).filter(function
 function mnUser(id){var l=mnOfficers();for(var i=0;i<l.length;i++)if(String(l[i].userID)===String(id))return l[i];return null;}
 
 // ════════════════════════════════════════════════════════════
+// v149 POSTS & CHARGES — a task goes to the chair, not the person
+// ════════════════════════════════════════════════════════════
+var PO={data:null,loading:false,off:'',show:'',q:'',imp:null,linkAfterUser:'',sel:''};
+var PO_OFFICES=['Main Office','Zone-1','Zone-2','Zone-3','Zone-4'];
+var PO_SHORT=[[/^commissioner$/i,'Commissioner'],[/^deputy commissioner/i,'DC'],[/^assistant commissioner \(personnel\)/i,'AC (P)'],[/^assistant commissioner \(revenue\)/i,'AC (Revenue)'],[/^assistant commissioner \(accounts\)/i,'AC (Accounts)'],[/^assistant commissioner/i,'AC'],[/public relations/i,'PRO'],[/^personal assistant/i,'PA'],[/^council secretary/i,'Council Secretary'],[/^assistant city health officer/i,'ACHO'],[/^city health officer/i,'CHO'],[/^veterinary/i,'VMO'],[/^sanitary officer/i,'SO'],[/^sanitary inspector/i,'SI'],[/^entomologist/i,'Entomologist'],[/^city engineer/i,'City Engineer'],[/^zonal engineer/i,'EE'],[/^electrical superintendent/i,'Electrical Supdt'],[/^assistant executive engineer/i,'AEE'],[/^assistant engineer \(planning\)/i,'AE (Planning)'],[/^assistant engineer \/ junior engineer/i,'AE/JE'],[/^junior engineer \(auto/i,'JE (Auto/Mech)'],[/^technical assistant \(ugss\)/i,'TA (UGSS)'],[/^technical assistant/i,'TA'],[/^draughtsman/i,'Draughtsman'],[/^assistant city planner/i,'ACP'],[/^city planner/i,'City Planner'],[/^planning inspector/i,'Planning Inspector']];
+function poShort(post,office){
+  var t=String(post||'').trim(),s='',m=/^deputy city engineer[^–\-]*[–\-]\s*(.+)$/i.exec(t);
+  if(m)s='EE – '+m[1];else if(/^deputy city engineer/i.test(t))s='Deputy City Engineer';
+  else for(var i=0;i<PO_SHORT.length;i++)if(PO_SHORT[i][0].test(t)){s=PO_SHORT[i][1];break;}
+  if(!s)s=t;var o=String(office||'');return(o&&!/main/i.test(o))?s+' '+o:s;
+}
+function poTop(){return !!(S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'||/DEPUTY COMMISSIONER/i.test(S.user.designation||'')));}
+function poIsAdmin(){return !!(S.user&&S.user.role==='Admin');}
+function poLookup(){return (S.lookup&&S.lookup.posts)||[];}
+function poById(pid){var l=poLookup();for(var i=0;i<l.length;i++)if(l[i].id===pid)return l[i];return null;}
+// ── User Management tabs ──
+function umTab(t){
+  document.querySelectorAll('#umTabs .mn-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
+  var u=id('umUsers'),p=id('umPosts');if(u)u.style.display=t==='posts'?'none':'';if(p)p.style.display=t==='posts'?'':'none';
+  var ua=id('umUserActs');if(ua)ua.style.display=t==='posts'?'none':'';
+  if(t==='posts')poLoad();
+}
+function poLoad(cb){
+  var w=id('poWrap');if(!w)return;
+  if(!PO.data)w.innerHTML='<div class="mn-empty"><div class="spinner" style="margin:0 auto 10px"></div>Loading posts…</div>';
+  PO.loading=true;
+  gasCall('serverPostsBoard',S.token).then(function(r){
+    PO.loading=false;
+    if(!r||!r.success){w.innerHTML='<div class="mn-empty" style="color:var(--c-red)">'+htmlEsc((r&&r.message)||'Could not load posts.')+'</div>';return;}
+    PO.data=r;poRender();if(cb)cb();
+  }).catch(function(){PO.loading=false;});
+}
+function poRespHTML(p){
+  if(p.respMode==='holder')return '';
+  if(p.respMode==='charge')return '<span class="po-pill '+(p.chargeType==='Additional charge'?'ad':'ic')+'">'+(p.chargeType==='Additional charge'?'Addl. charge':'In-charge')+': '+htmlEsc(p.chargeName)+(p.chargeTo?' · till '+htmlEsc(mnFmt(p.chargeTo)):'')+'</span>';
+  if(p.respMode==='up')return '<span class="po-pill up">Work goes to '+htmlEsc(p.respName)+' ('+htmlEsc(p.respVia)+')</span>';
+  return '<span class="po-pill no">Nobody – set a charge</span>';
+}
+function poRender(){
+  var w=id('poWrap'),d=PO.data;if(!w||!d)return;
+  var admin=d.canEdit,ps=d.posts||[];
+  var vac=ps.filter(function(p){return p.status==='Vacant';}),vacNo=vac.filter(function(p){return p.respMode!=='charge';}),chg=ps.filter(function(p){return p.chargeOn;}),nol=ps.filter(function(p){return p.status!=='Vacant'&&!p.holderActive;});
+  var h='';
+  if(d.dupUsers&&d.dupUsers.length){
+    h+='<div class="pd-banner" style="background:#fee2e2;border-color:#fca5a5"><span class="material-icons-round" style="color:#b91c1c">warning</span><div style="flex:1"><b>Some logins share the same ID</b> — '+d.dupUsers.map(function(x){return htmlEsc(x.id)+': '+x.names.map(htmlEsc).join(' &amp; ');}).join(' · ')+'. One of them sees the other\'s tasks. Fix this before loading posts.</div>'+(admin?'<button class="btn btn-primary btn-sm" onclick="poFixDupOpen()">Review &amp; fix</button>':'')+'</div>';
+  }
+  if(!ps.length){
+    h+='<div class="card"><div class="card-bd"><b style="font-size:16px">No posts loaded yet.</b><p style="margin:8px 0 12px;color:var(--tx2)">Step 1: open the <b>SCMC Posts &amp; Charges List</b> sheet, Posts tab, select all rows (Ctrl+A) and copy (Ctrl+C).<br>Step 2: press <b>Import from sheet</b> and paste.</p>'+(admin?'<button class="btn btn-primary" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import from sheet</button>':'')+'</div></div>';
+    w.innerHTML=h;return;
+  }
+  if(admin&&(d.unlinkedOpen||d.pendingMoves)){
+    h+='<div class="pd-banner" style="background:#fff7ed;border-color:#fdba74"><span class="material-icons-round" style="color:#c2410c">sync_alt</span><div style="flex:1">'
+      +(d.unlinkedOpen?'<b>'+d.unlinkedOpen+' open task'+(d.unlinkedOpen>1?'s are':' is')+' not linked to a post yet.</b> ':'')
+      +(d.pendingMoves?'<b>'+d.pendingMoves+' task'+(d.pendingMoves>1?'s':'')+' should move</b> to the officer now responsible. ':'')
+      +'</div><button class="btn btn-primary btn-sm" onclick="poLinkOpen()">Review &amp; move</button></div>';
+  }
+  h+='<div class="pr-kpis" style="grid-template-columns:repeat(5,1fr)"><div><b>'+ps.length+'</b><small>Posts</small></div><div class="g"><b>'+(ps.length-vac.length)+'</b><small>Officer in post</small></div><div class="o"><b>'+chg.length+'</b><small>On charge</small></div><div class="r"><b>'+vacNo.length+'</b><small>Vacant, no charge</small></div><div><b>'+nol.length+'</b><small>No login yet</small></div></div>';
+  h+='<div class="pr-bar"><div class="mn-chips" style="margin:0">'+[['','All']].concat(PO_OFFICES.map(function(o){return [o,o];})).map(function(x){return '<button class="mn-chip'+(PO.off===x[0]?' on':'')+'" onclick="PO.off=\''+x[0]+'\';poRender()">'+x[1]+'</button>';}).join('')+'</div>'
+    +'<div class="mn-chips" style="margin:0">'+[['','Everyone'],['vacant','Vacant'],['charge','On charge'],['nologin','No login']].map(function(x){return '<button class="mn-chip'+(PO.show===x[0]?' on':'')+'" onclick="PO.show=\''+x[0]+'\';poRender()">'+x[1]+'</button>';}).join('')+'</div>'
+    +'<input class="f-ctrl" id="poQ" placeholder="Search name, post, ward…" value="'+htmlEsc(PO.q)+'" oninput="PO.q=this.value;poRenderList()" style="max-width:220px;padding:7px 10px">'
+    +'<div class="pr-acts"><button class="btn btn-ghost btn-sm" onclick="poReportPrint()"><span class="material-icons-round mi">print</span> Vacant &amp; charges</button>'
+    +(admin?'<button class="btn btn-ghost btn-sm" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import</button><button class="btn btn-primary btn-sm" onclick="poEditOpen(\'\')"><span class="material-icons-round mi">add</span> Add post</button>':'')+'</div></div>';
+  h+='<div id="poList"></div>';
+  var un=(d.users||[]).filter(function(u){return u.status==='Active'&&!u.inPost&&u.role!=='Admin'&&u.role!=='Commissioner';});
+  if(admin&&un.length){
+    h+='<div class="card mt24"><div class="card-hd"><span class="card-title">Logins not in any post ('+un.length+')</span><span style="font-size:11.5px;color:var(--tx3)">Old or transferred officers? Turn off their login. Their old tasks stay in the records.</span></div><div class="card-bd">'
+      +un.sort(function(a,b){return (b.openTasks||0)-(a.openTasks||0);}).map(function(u){return '<div class="po-un"><div><b>'+htmlEsc(u.name)+'</b><small>'+htmlEsc([u.designation,u.zone,u.role].filter(Boolean).join(' · '))+'</small>'+(u.openTasks?'<small style="color:#b45309;font-weight:700">'+u.openTasks+' open task'+(u.openTasks>1?'s':'')+' – give them to the right post in Task Tracker (Edit → officer) before turning off</small>':'')+'</div><button class="btn btn-ghost btn-sm" onclick="poUserOff(\''+u.userID+'\')">Turn off login</button></div>';}).join('')+'</div></div>';
+  }
+  w.innerHTML=h;poRenderList();
+}
+function poFiltered(){
+  var q=PO.q.trim().toLowerCase();
+  return (PO.data.posts||[]).filter(function(p){
+    if(PO.off&&p.office!==PO.off)return false;
+    if(PO.show==='vacant'&&p.status!=='Vacant')return false;
+    if(PO.show==='charge'&&!p.chargeOn)return false;
+    if(PO.show==='nologin'&&!(p.status!=='Vacant'&&!p.holderActive))return false;
+    if(q&&[p.label,p.post,p.wards,p.holderName,p.chargeName,p.respName,p.section].join(' ').toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+}
+function poRenderList(){
+  var l=id('poList');if(!l||!PO.data)return;
+  var list=poFiltered(),h='',lastOff='',lastSec='';
+  if(!list.length)h='<div class="mn-empty">No posts match.</div>';
+  list.forEach(function(p){
+    if(p.office!==lastOff){h+='<div class="po-off">'+htmlEsc(p.office)+'</div>';lastOff=p.office;lastSec='';}
+    if(p.section!==lastSec){h+='<div class="po-sec">'+htmlEsc(p.section)+'</div>';lastSec=p.section;}
+    var who=p.status==='Vacant'?'<span class="po-vac">Vacant</span>':htmlEsc(p.holderName||'—')+(p.holderActive?'':' <span class="po-nl">no login</span>');
+    h+='<div class="po-row" onclick="poOpen(\''+p.postID+'\')"><div class="po-l"><b>'+htmlEsc(p.label)+'</b>'+(p.wards?'<small>Wards '+htmlEsc(p.wards)+'</small>':'')+'</div>'
+      +'<div class="po-w"><div>'+who+'</div>'+poRespHTML(p)+'</div><div class="po-n">'+(p.open?'<b>'+p.open+'</b><small>open</small>':'')+'</div></div>';
+  });
+  l.innerHTML=h;
+}
+function poP(pid){var l=(PO.data&&PO.data.posts)||[];for(var i=0;i<l.length;i++)if(l[i].postID===pid)return l[i];return null;}
+function poUserOpts(sel,filter){
+  var us=((PO.data&&PO.data.users)||[]).filter(function(u){return u.status==='Active'&&(!filter||filter(u));}).sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
+  return '<option value="">— choose officer —</option>'+us.map(function(u){return '<option value="'+htmlEsc(u.userID)+'"'+(u.userID===sel?' selected':'')+'>'+htmlEsc(u.name)+' — '+htmlEsc(u.designation||u.role)+(u.zone&&!/MAIN/i.test(u.zone)?' ('+htmlEsc(u.zone)+')':'')+'</option>';}).join('');
+}
+function poOpen(pid){
+  var p=poP(pid);if(!p)return;PO.sel=pid;var admin=PO.data.canEdit;
+  var up=poP(p.reportsTo);
+  var h='<div class="po-det"><div class="po-dh">'+htmlEsc(p.post)+'</div><div class="mn-meta">'+htmlEsc([p.office,p.section,p.wards?'Wards '+p.wards:''].filter(Boolean).join(' · '))+'</div>'
+    +'<table class="po-tb"><tr><th>Officer in post</th><td>'+(p.status==='Vacant'?'<span class="po-vac">Vacant</span>':htmlEsc(p.holderName)+(p.holderMobile?' · '+htmlEsc(p.holderMobile):'')+(p.holderActive?'':' <span class="po-nl">no login</span>'))+'</td></tr>'
+    +'<tr><th>Charge</th><td>'+(p.chargeID||p.chargeName?htmlEsc((p.chargeType||'In-charge')+': '+p.chargeName+(p.chargeFrom?' from '+mnFmt(p.chargeFrom):'')+(p.chargeTo?' to '+mnFmt(p.chargeTo):''))+(p.chargeOn?'':' <span class="po-nl">not active</span>'):'—')+'</td></tr>'
+    +'<tr><th>Work goes to</th><td><b>'+htmlEsc(p.respName||'Nobody')+'</b>'+(p.respMode==='up'?' (post above: '+htmlEsc(p.respVia)+')':'')+'</td></tr>'
+    +'<tr><th>Reports to</th><td>'+htmlEsc(up?up.label:'—')+'</td></tr><tr><th>Open tasks</th><td>'+(p.open||0)+'</td></tr>'+(p.remarks?'<tr><th>Remarks</th><td>'+htmlEsc(p.remarks)+'</td></tr>':'')+'</table></div>';
+  if(admin){
+    h+='<div class="pd-step">What changed?</div><div class="po-acts">'
+      +'<button class="btn mn-b" onclick="poForm(\'holder\')"><span class="material-icons-round mi">person</span> New officer in this post</button>'
+      +(p.status!=='Vacant'?'<button class="btn mn-b" onclick="poForm(\'vacant\')"><span class="material-icons-round mi">logout</span> Officer left – mark Vacant</button>':'')
+      +'<button class="btn mn-b p" onclick="poForm(\'charge\')"><span class="material-icons-round mi">swap_horiz</span> '+(p.chargeID?'Change charge':'Give charge (leave / vacant)')+'</button>'
+      +(p.chargeID?'<button class="btn mn-b" onclick="poForm(\'endcharge\')"><span class="material-icons-round mi">undo</span> End charge</button>':'')
+      +(p.status!=='Vacant'&&!p.holderActive?'<button class="btn mn-b g" onclick="poCreateLogin(\''+p.postID+'\')"><span class="material-icons-round mi">person_add</span> Create login for '+htmlEsc(p.holderName)+'</button>':'')
+      +'<button class="btn mn-b" onclick="poEditOpen(\''+p.postID+'\')"><span class="material-icons-round mi">edit</span> Edit post</button>'
+      +'</div><div id="poForm"></div>';
+  }
+  id('poDetBody').innerHTML=h;openModal('mPost');
+}
+function poForm(kind){
+  var p=poP(PO.sel),f=id('poForm');if(!p||!f)return;var t=prYmd(new Date()),h='';
+  if(kind==='holder')h='<label class="f-label">Officer now in this post</label><select class="f-ctrl" id="poU">'+poUserOpts(p.holderID)+'</select><div class="po-hint">Not in the list? Close this, press <b>Create login</b> (Users tab) first – or type the name below and add the login later.</div><input class="f-ctrl" id="poNm" placeholder="…or name only (no login yet)" style="margin-top:6px"><input class="f-ctrl" id="poMb" placeholder="Mobile" inputmode="numeric" style="margin-top:6px" value="'+htmlEsc(p.holderMobile||'')+'">';
+  if(kind==='vacant')h='<p>'+htmlEsc(p.holderName||'The officer')+' is no longer in <b>'+htmlEsc(p.label)+'</b>. Open tasks go to '+(p.chargeID?htmlEsc(p.chargeName)+' (charge)':'the post above')+'. His old work stays in the records.</p>';
+  if(kind==='charge')h='<label class="f-label">Who holds the charge?</label><select class="f-ctrl" id="poU">'+poUserOpts(p.chargeID,function(u){return u.userID!==p.holderID;})+'</select>'
+    +'<div class="mn-chips" id="poCT" style="margin:8px 0"><button class="mn-chip'+(p.chargeType!=='Additional charge'?' on':'')+'" data-v="In-charge" onclick="poPickCT(this)">In-charge</button><button class="mn-chip'+(p.chargeType==='Additional charge'?' on':'')+'" data-v="Additional charge" onclick="poPickCT(this)">Additional charge</button></div>'
+    +'<div style="display:flex;gap:8px"><div style="flex:1"><label class="f-label">From</label><input type="date" class="f-ctrl" id="poFr" value="'+(p.chargeFrom||t)+'"></div><div style="flex:1"><label class="f-label">To (leave empty if not known)</label><input type="date" class="f-ctrl" id="poTo" value="'+(p.chargeTo||'')+'"></div></div><div class="po-hint">With a "To" date the charge ends by itself that night and the work goes back.</div>';
+  if(kind==='endcharge')h='<p>End the charge of <b>'+htmlEsc(p.chargeName)+'</b>. Open tasks go back to '+(p.status==='Vacant'?'the post above':htmlEsc(p.holderName))+'.</p>';
+  f.innerHTML='<div class="po-form">'+h+'<div class="mn-btns"><button class="btn btn-ghost" onclick="id(\'poForm\').innerHTML=\'\'">Cancel</button><button class="btn btn-primary" id="poGo" onclick="poAct(\''+kind+'\')">Save</button></div></div>';
+  f.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function poPickCT(b){document.querySelectorAll('#poCT .mn-chip').forEach(function(x){x.classList.toggle('on',x===b);});}
+function poAct(kind,extra){
+  var d={postID:PO.sel,action:kind};
+  if(kind==='holder'){d.userID=V('poU');d.name=V('poNm').trim();d.mobile=V('poMb').trim();if(!d.userID&&!d.name){toast('Please choose the officer.','error');return;}}
+  if(kind==='charge'){d.userID=V('poU');var c=document.querySelector('#poCT .mn-chip.on');d.type=c?c.getAttribute('data-v'):'In-charge';d.from=V('poFr');d.to=V('poTo');if(!d.userID){toast('Please choose the officer.','error');return;}}
+  if(extra)for(var k in extra)d[k]=extra[k];
+  var b=id('poGo');if(b)b.disabled=true;
+  gasCall('serverPostAct',S.token,d).then(function(r){
+    if(b)b.disabled=false;
+    if(!r||!r.success){toast((r&&r.message)||'Could not save.','error');return;}
+    toast('Saved.'+(r.moved?' '+r.moved+' open task'+(r.moved>1?'s':'')+' moved.':''),'ok');
+    closeModal('mPost');closeModal('mPostEdit');S._taskSyncTime=null;S._fullList=null;
+    poLoad();if(typeof loadLookup==='function')loadLookup();
+  }).catch(function(){if(b)b.disabled=false;toast('No internet – nothing was saved.','error');});
+}
+function poEditOpen(pid){
+  var p=pid?poP(pid):{office:PO.off||'Main Office',section:'',post:'',wards:'',reportsTo:'',remarks:''};
+  var opts='<option value="">— none —</option>'+(PO.data.posts||[]).filter(function(x){return x.postID!==pid;}).map(function(x){return '<option value="'+x.postID+'"'+(x.postID===p.reportsTo?' selected':'')+'>'+htmlEsc(x.label)+(x.holderName?' – '+htmlEsc(x.holderName):'')+'</option>';}).join('');
+  id('poEditBody').innerHTML='<input type="hidden" id="peID" value="'+htmlEsc(pid||'')+'"><div style="display:flex;gap:8px"><div style="flex:1"><label class="f-label">Office</label><select class="f-ctrl" id="peOff">'+PO_OFFICES.map(function(o){return '<option'+(o===p.office?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'
+    +'<div style="flex:1"><label class="f-label">Section</label><select class="f-ctrl" id="peSec">'+['General','Revenue','Accounts','Public Health','Engineering','Town Planning'].map(function(o){return '<option'+(o===p.section?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div></div>'
+    +'<label class="f-label">Post (full name)</label><input class="f-ctrl" id="pePost" value="'+htmlEsc(p.post)+'" placeholder="e.g. Sanitary Inspector"><label class="f-label">Wards</label><input class="f-ctrl" id="peW" value="'+htmlEsc(p.wards)+'" placeholder="e.g. 41, 42, 45">'
+    +'<label class="f-label">Reports to</label><select class="f-ctrl" id="peUp">'+opts+'</select><label class="f-label">Remarks</label><input class="f-ctrl" id="peRm" value="'+htmlEsc(p.remarks)+'">';
+  id('peDel').style.display=pid?'':'none';
+  closeModal('mPost');openModal('mPostEdit');
+}
+function poEditSave(){
+  var pid=V('peID'),d={action:pid?'edit':'add',postID:pid,office:V('peOff'),section:V('peSec'),post:V('pePost').trim(),wards:V('peW').trim(),reportsTo:V('peUp'),remarks:V('peRm').trim()};
+  if(!d.post){toast('Please write the post name.','error');return;}
+  PO.sel=pid;poAct(d.action,d);
+}
+function poDelete(){var pid=V('peID'),p=poP(pid);if(!p)return;if(!confirm('Delete the post "'+p.label+'"? Use this only for a post that does not exist in Salem.'))return;PO.sel=pid;poAct('delete');}
+function poUserOff(uid){
+  var u=((PO.data&&PO.data.users)||[]).filter(function(x){return x.userID===uid;})[0];if(!u)return;
+  if(!confirm('Turn off the login of '+u.name+'? He will not be able to log in.'+(u.openTasks?' He still has '+u.openTasks+' OPEN task(s) – they will stay with him until you give them to someone.':'')+' His old tasks stay in the records. You can turn the login on again in the Users tab.'))return;
+  gasCall('serverToggleUserStatus',S.token,uid,'Inactive').then(function(r){if(r&&r.success){toast('Login turned off: '+u.name,'ok');poLoad();}else toast((r&&r.message)||'Failed.','error');});
+}
+function poCreateLogin(pid){
+  var p=poP(pid);if(!p)return;closeModal('mPost');PO.linkAfterUser=pid;
+  showUserModal();
+  setTimeout(function(){
+    var set=function(i,v){var e=id(i);if(e)e.value=v;};
+    set('mu-name',p.holderName);set('mu-mobile',p.holderMobile||'');set('mu-uname',(p.holderMobile||'').replace(/\D/g,'')||String(p.holderName).toLowerCase().replace(/[^a-z]/g,''));
+    var pick=function(selId,want){var s=id(selId);if(!s||!want)return;var W=String(want).toUpperCase();for(var i=0;i<s.options.length;i++){var o=String(s.options[i].value).toUpperCase();if(o&&(o===W||o.indexOf(W)>=0||W.indexOf(o)>=0)){s.value=s.options[i].value;return;}}};
+    pick('mu-desig',String(p.post).replace(/\s*\(.*$/,'').replace(/ \/.*/,''));
+    pick('mu-dept',String(p.section).toUpperCase().replace(/\s/g,'')==='TOWNPLANNING'?'TOWNPLANNING':p.section);
+    var z=/zone-(\d)/i.exec(p.office);pick('mu-zone',z?'ZONE-'+z[1]:'MAIN OFFICE');
+    var r=id('mu-role');if(r){r.value='Officer';if(r.onchange)r.onchange();}
+    toast('Check the details, type a password, and Save. The login will be linked to '+p.label+'.','info');
+  },400);
+}
+function poAfterUserSaved(newUserID){
+  var pid=PO.linkAfterUser;PO.linkAfterUser='';if(!pid||!newUserID)return;
+  gasCall('serverPostAct',S.token,{postID:pid,action:'holder',userID:newUserID}).then(function(r){if(r&&r.success){toast('Login linked to the post.','ok');PO.data=null;}});
+}
+// ── Report: vacant posts & charges (print) ──
+function poReportPrint(){
+  var go=function(){
+    var ps=(PO.data.posts||[]).filter(function(p){return p.status==='Vacant'||p.chargeOn||!p.holderActive;});
+    var esc=htmlEsc,row=function(p,i){return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(p.label)+'<br><small>'+esc(p.post)+'</small></td><td>'+(p.status==='Vacant'?'<b class="no">Vacant</b>':esc(p.holderName)+(p.holderActive?'':' <small>(no login)</small>'))+'</td><td>'+(p.chargeOn?esc(p.chargeType+': '+p.chargeName)+(p.chargeFrom?'<br><small>from '+esc(mnFmt(p.chargeFrom))+(p.chargeTo?' to '+esc(mnFmt(p.chargeTo)):'')+'</small>':''):'—')+'</td><td>'+esc(p.respName||'—')+(p.respMode==='up'?'<br><small>via '+esc(p.respVia)+'</small>':'')+'</td><td class="c">'+(p.open||0)+'</td></tr>';};
+    var html='<div class="pg sum"><h1>SALEM CITY MUNICIPAL CORPORATION / சேலம் மாநகராட்சி</h1><h2>Vacant posts &amp; charges · '+esc(mnFmt(prYmd(new Date())))+'</h2>'
+      +'<p>Posts: <b>'+PO.data.posts.length+'</b> · Vacant: <b class="no">'+PO.data.posts.filter(function(p){return p.status==='Vacant';}).length+'</b> · On charge: <b>'+PO.data.posts.filter(function(p){return p.chargeOn;}).length+'</b></p>'
+      +'<table><tr><th>#</th><th>Post</th><th>Officer in post</th><th>Charge</th><th>Work goes to</th><th>Open tasks</th></tr>'+ps.map(row).join('')+'</table></div>';
+    prOpenPrint('Vacant_posts_and_charges',html);
+  };
+  if(PO.data)go();else poLoad(go);
+}
+// ── Import from the sheet (paste) ──
+function poFixDupOpen(){
+  gasCall('serverFixDupUsers',S.token,{dryRun:true}).then(function(r){
+    if(!r||!r.success){toast((r&&r.message)||'Failed.','error');return;}
+    if(!r.plan.length){toast('No shared IDs found.','ok');PO.data=null;poLoad();return;}
+    var msg='Each login below gets its own new ID:\n\n'+r.plan.map(function(p){return p.name+' ('+p.username+'): '+p.oldID+' → '+p.newID+' · '+p.tasks+' task(s) move with this officer';}).join('\n')+'\n\nThese officers must log in again. Continue?';
+    if(!confirm(msg))return;
+    gasCall('serverFixDupUsers',S.token,{dryRun:false}).then(function(r2){if(r2&&r2.success){toast('Fixed: '+r2.fixed+' login(s) got a new ID.','ok');PO.data=null;poLoad();if(typeof loadLookup==='function')loadLookup();}else toast((r2&&r2.message)||'Failed.','error');});
+  });
+}
+function poImportOpen(){
+  if(PO.data&&PO.data.dupUsers&&PO.data.dupUsers.length){toast('First fix the logins that share the same ID (red box).','error');return;}
+  id('poImpTxt').value='';id('poImpPrev').innerHTML='';id('poImpGo').disabled=true;id('poImpRep').checked=false;
+  id('poImpRepWrap').style.display=(PO.data&&PO.data.posts&&PO.data.posts.length)?'':'none';
+  PO.imp=null;openModal('mPostImp');
+}
+function poN1(s){return String(s||'').toUpperCase().replace(/I\.?\s?A\.?\s?S\.?/g,' ').replace(/\b(MR|MRS|MS|DR|TMT|THIRU|SELVI)\b\.?/g,' ').replace(/[^A-Z]/g,'');}
+function poNameKey(s){return String(s||'').toUpperCase().replace(/I\.?\s?A\.?\s?S\.?/g,' ').replace(/\b(MR|MRS|MS|DR|TMT|THIRU|SELVI)\b\.?/g,' ').replace(/[^A-Z ]/g,' ').split(/\s+/).filter(function(t){return t.length>1;}).sort().join(' ');}
+function poSkel(s){var t=String(s||'').toUpperCase().replace(/I\.?\s?A\.?\s?S\.?/g,' ').replace(/\b(MR|MRS|MS|DR|TMT|THIRU|SELVI)\b\.?/g,' ').trim().replace(/^([A-Z]{1,2}\s*\.\s*)+/,'');return t.replace(/[^A-Z]/g,'').replace(/[AEIOUHY]/g,'').replace(/(.)\1+/g,'$1');}
+function poFam(t){t=String(t||'').toUpperCase();if(/SANITARY INSPECTOR/.test(t))return 'SI';if(/SANITARY OFFICER/.test(t))return 'SO';if(/DEPUTY COMMISSIONER/.test(t))return 'DC';if(/ASSISTANT COMMISSIONER/.test(t))return 'AC';if(/^COMMISSIONER/.test(t))return 'COMM';if(/CITY HEALTH/.test(t))return 'CHO';if(/PLANN/.test(t))return 'TP';if(/SUPERINTENDING|SE CADRE/.test(t))return 'SE';if(/ASSISTANT EXECUTIVE/.test(t))return 'AEE';if(/EXECUTIVE ENGINEER|EE CADRE|ZONAL ENGINEER/.test(t))return 'EE';if(/ASSISTANT ENGINEER|JUNIOR ENGINEER/.test(t))return 'AE';if(/TECHNICAL ASSISTANT/.test(t))return 'TA';return t;}
+var PO_FAMG={AE:'ENG',TA:'ENG',TP:'ENG'};function poFamOK(a,b){a=poFam(a);b=poFam(b);if(!a||!b||a.length>4||b.length>4)return true;return a===b||!!(PO_FAMG[a]&&PO_FAMG[a]===PO_FAMG[b]);}
+function poMobOf(u){return String(u.mobile||'').replace(/\D/g,'').slice(-10);}
+// Match every sheet row to a TMS login: mobile first, then name (exact, words, sound-alike) — never the same login twice.
+function poMatchAll(rows){
+  var us=((PO.data&&PO.data.users)||[]).filter(function(u){return u.status==='Active'&&u.role!=='Admin';}),used={},i;
+  var byName=function(name,pool,post){
+    var tiers=[function(u){return poN1(u.name)===poN1(name);},function(u){return poNameKey(u.name)===poNameKey(name);},function(u){var a=poSkel(u.name);return a.length>2&&a===poSkel(name);}];
+    for(var t=0;t<tiers.length;t++){var h=pool.filter(tiers[t]);if(post)h=h.filter(function(u){return poFamOK(u.designation,post);});if(h.length===1)return {u:h[0],how:t===2?'similar':'name'};if(h.length>1)return null;}
+    return null;
+  };
+  rows.forEach(function(r){r.holderID='';r.how='none';if(r.status==='Vacant'||!r.holderName)return;var m=String(r.holderMobile||'').replace(/\D/g,'').slice(-10);if(m.length!==10)return;var h=us.filter(function(u){return poMobOf(u)===m;});if(h.length===1&&!used[h[0].userID]){r.holderID=h[0].userID;r.how='mobile';used[h[0].userID]=1;}});
+  var claim={};
+  rows.forEach(function(r,i){if(r.status==='Vacant'||!r.holderName||r.holderID)return;var x=byName(r.holderName,us.filter(function(u){return !used[u.userID];}),r.post);if(x){r.holderID=x.u.userID;r.how=x.how;(claim[x.u.userID]=claim[x.u.userID]||[]).push(i);}});
+  Object.keys(claim).forEach(function(uid){var ix=claim[uid];if(ix.length<2){used[uid]=1;return;}var u=us.filter(function(x){return x.userID===uid;})[0];var ok=ix.filter(function(i){return poFam(u.designation)===poFam(rows[i].post);});if(ok.length!==1)ok=ix.filter(function(i){return poFamOK(u.designation,rows[i].post);});ix.forEach(function(i){if(ok.length!==1||ok[0]!==i){rows[i].holderID='';rows[i].how='none';}});if(ok.length===1)used[uid]=1;});
+  rows.forEach(function(r){
+    if(!r.chargeText)return;var nm=r.chargeText.replace(/\s*\(.*$/,'').trim();r.chargeName=nm;r.chargeID='';r.chow='none';
+    var ct=String(r.chargeType||'');r.chargeType=/addl|additional/i.test(ct)?'Additional charge':'In-charge';
+    for(i=0;i<rows.length;i++){var q=rows[i];if(q.holderName&&poN1(q.holderName)===poN1(nm)){if(q.holderID){r.chargeID=q.holderID;r.chow='post';}return;}}
+    var mb=(/Mobile\s*(\d{10})/i.exec(r.remarks)||[])[1]||'';
+    if(mb){var h=us.filter(function(u){return poMobOf(u)===mb;});if(h.length===1){r.chargeID=h[0].userID;r.chow='mobile';return;}}
+    var own=(/\(([^)]*)\)/.exec(r.chargeText)||[])[1]||'';
+    var x=byName(nm,us.filter(function(u){return !used[u.userID];}),own);if(x){r.chargeID=x.u.userID;r.chow=x.how;}
+  });
+}
+function poMatchUser(name,mobile){var r=[{holderName:name,holderMobile:mobile,status:'Regular',post:''}];poMatchAll(r);var u=((PO.data&&PO.data.users)||[]).filter(function(x){return x.userID===r[0].holderID;})[0];return u?{u:u,how:r[0].how}:null;}
+function poParse(txt){
+  var lines=String(txt||'').replace(/\r/g,'').split('\n').filter(function(l){return l.trim();}),rows=[],cols=null;
+  var want=['office','section','post','wards','reports','officer','mobile','status','charge held','charge type','charge from','remarks'];
+  lines.forEach(function(l){
+    var c=l.split('\t').map(function(x){return x.trim().replace(/^'/,'');});
+    if(!cols&&c.some(function(x){return /^office$/i.test(x);})&&c.some(function(x){return /^post$/i.test(x);})){cols={};c.forEach(function(x,i){var lx=x.toLowerCase();want.forEach(function(w){if(cols[w]===undefined&&lx.indexOf(w)===0)cols[w]=i;});});return;}
+    if(c.length<6)return;
+    if(!cols){cols={};var base=/^\d+$/.test(c[0])?1:0;want.forEach(function(w,i){cols[w]=base+i;});}
+    var g=function(w){return cols[w]===undefined?'':(c[cols[w]]||'');};
+    if(!g('post')||!g('office'))return;
+    rows.push({office:g('office'),section:g('section'),post:g('post'),wards:g('wards'),reportsText:g('reports'),holderName:g('officer'),holderMobile:g('mobile').replace(/\D/g,''),status:/vacant/i.test(g('status'))?'Vacant':'Regular',chargeText:g('charge held'),chargeType:g('charge type'),chargeFrom:g('charge from'),remarks:g('remarks')});
+  });
+  return rows;
+}
+function poResolveUp(rows){
+  var lab=rows.map(function(r){return poShort(r.post,r.office);});
+  var find=function(want,i){
+    var W=want.toLowerCase(),hits=[];lab.forEach(function(l,j){if(j!==i&&l.toLowerCase()===W)hits.push(j);});
+    if(!hits.length&&!/zone-/i.test(W))lab.forEach(function(l,j){if(j!==i&&l.toLowerCase().indexOf(W)===0&&/^[ ,–-]/.test(l.slice(W.length)||' '))hits.push(j);});
+    if(hits.length>1&&rows[i].wards){var mine=String(rows[i].wards).match(/\d+/g)||[];var best=hits.filter(function(j){var w=String(rows[j].wards).match(/\d+/g)||[];return mine.some(function(x){return w.indexOf(x)>=0;});});if(best.length)hits=best;}
+    return hits.length?hits[0]:-1;
+  };
+  return rows.map(function(r,i){
+    var t=String(r.reportsText||'').trim(),res=-1,guess=false;
+    if(t){
+      var off=(/zone-(\d)/i.exec(t)||[])[1],o=off?'Zone-'+off:'Main Office';
+      var core=t.replace(/\(i\/c\)/ig,'').replace(/\(main office\)/ig,'').replace(/zone-\d/ig,'').replace(/\s+/g,' ').trim();
+      var tries=[t,poShort(core,o),core+(off?' Zone-'+off:'')];
+      var al={'ac (personnel)':'AC (P)','ae':'AE/JE','ae/je':'AE/JE','deputy city engineer':'EE –','ee – water supply':'EE – Water Supply','assistant city planner':'ACP'};
+      var a=al[core.toLowerCase()];if(a)tries.push(a+(off?' Zone-'+off:''));if(/street light/i.test(core))tries.push('EE – Water Supply');
+      for(var k=0;k<tries.length&&res<0;k++)res=find(tries[k],i);
+    }
+    if(res<0&&t){
+      guess=true;var z=/zone-\d/i.test(r.office)?' '+r.office:'',sec=String(r.section).toLowerCase();
+      var fb=sec==='engineering'?(z?'EE'+z:'City Engineer'):sec==='public health'?(z?'SO'+z:'CHO'):sec==='town planning'?'ACP':(z?'AC'+z:'DC');
+      res=find(fb,i);
+    }
+    return {idx:res,guess:guess};
+  });
+}
+function poImportPreview(){
+  var rows=poParse(V('poImpTxt'));
+  if(!rows.length){toast('Nothing found. Copy the rows from the Posts tab of the sheet and paste here.','error');return;}
+  var ups=poResolveUp(rows),st={mobile:0,name:0,similar:0,none:0};
+  poMatchAll(rows);
+  rows.forEach(function(r,i){
+    r.reportsTo=ups[i].idx;r.upGuess=ups[i].guess;r.label=poShort(r.post,r.office);
+    if(r.status!=='Vacant'&&r.holderName)st[r.how]++;
+  });
+  PO.imp=rows;
+  var h='<div class="po-hint" style="margin:8px 0"><b>'+rows.length+'</b> posts · matched to a login: by mobile <b>'+st.mobile+'</b>, by name <b>'+(st.name+st.similar)+'</b> · <b>'+st.none+'</b> without a login (you can create them later). Check the names marked <span class="po-sim">check</span>.</div>'
+    +'<div class="po-imp"><table><tr><th>Post</th><th>Officer (sheet)</th><th>TMS login</th><th>Charge</th><th>Reports to</th></tr>'
+    +rows.map(function(r,i){
+      var hsel=r.status==='Vacant'?'<span class="po-vac">Vacant</span>':(r.holderName?'<select onchange="PO.imp['+i+'].holderID=this.value">'+poUserOpts(r.holderID).replace('— choose officer —','— no login yet —')+'</select>'+(r.how==='similar'||r.how==='name'?' <span class="po-sim">check</span>':''):'—');
+      var csel=r.chargeText?'<div style="font-size:11px">'+htmlEsc(r.chargeType)+': '+htmlEsc(r.chargeName)+'</div><select onchange="PO.imp['+i+'].chargeID=this.value">'+poUserOpts(r.chargeID).replace('— choose officer —','— not matched —')+'</select>'+(r.chow==='name'||r.chow==='similar'?' <span class="po-sim">check</span>':''):'—';
+      return '<tr><td><b>'+htmlEsc(r.label)+'</b>'+(r.wards?'<br><small>W '+htmlEsc(r.wards)+'</small>':'')+'</td><td>'+htmlEsc(r.holderName||'')+(r.holderMobile?'<br><small>'+htmlEsc(r.holderMobile)+'</small>':'')+'</td><td>'+hsel+'</td><td>'+csel+'</td><td>'+(r.reportsTo>=0?htmlEsc(rows[r.reportsTo].label)+(r.upGuess?' <span class="po-sim">guess</span>':''):'—')+'</td></tr>';
+    }).join('')+'</table></div>';
+  id('poImpPrev').innerHTML=h;id('poImpGo').disabled=false;
+}
+function poImportSave(){
+  if(!PO.imp)return;
+  var miss=PO.imp.filter(function(r){return r.chargeText&&!r.chargeID;});
+  if(miss.length&&!confirm(miss.length+' charge holder(s) are not matched to a login, so those charges will not be active until you set them. Continue?'))return;
+  var b=id('poImpGo');b.disabled=true;
+  var rows=PO.imp.map(function(r){return {office:r.office,section:r.section,post:r.post,wards:r.wards,reportsTo:r.reportsTo,status:r.status,holderID:r.holderID||'',holderName:r.holderName,holderMobile:r.holderMobile,chargeID:r.chargeID||'',chargeName:r.chargeName||'',chargeType:r.chargeText?r.chargeType:'',chargeFrom:r.chargeFrom,remarks:r.remarks};});
+  gasCall('serverPostsImport',S.token,{rows:rows,replace:id('poImpRep').checked}).then(function(r){
+    b.disabled=false;
+    if(!r||!r.success){toast((r&&r.message)||'Import failed.','error');return;}
+    toast(r.count+' posts loaded. Next: link the open tasks.','ok');closeModal('mPostImp');PO.data=null;poLoad(function(){poLinkOpen();});
+    if(typeof loadLookup==='function')loadLookup();
+  }).catch(function(){b.disabled=false;toast('No internet – nothing was saved.','error');});
+}
+// ── Link open tasks to posts / move them ──
+function poLinkOpen(){
+  id('poLinkBody').innerHTML='<div class="mn-empty"><div class="spinner" style="margin:0 auto 10px"></div>Checking open tasks… (nothing is changed yet)</div>';id('poLinkGo').disabled=true;openModal('mPostLink');
+  gasCall('serverPostsLink',S.token,{dryRun:true}).then(function(r){
+    if(!r||!r.success){id('poLinkBody').innerHTML='<div class="mn-empty" style="color:var(--c-red)">'+htmlEsc((r&&r.message)||'Failed')+'</div>';return;}
+    var why={charge:'charge',up:'post vacant – to the post above',holder:'officer in post'};
+    var h='<p><b>'+r.link+'</b> open task'+(r.link===1?'':'s')+' will be linked to the post of the officer who has '+(r.link===1?'it':'them')+'.</p>'
+      +(r.moves?'<p><b>'+r.moves+'</b> task'+(r.moves>1?'s':'')+' will move to the officer now responsible:</p><div class="po-imp"><table><tr><th>Task</th><th>Post</th><th>From → To</th><th>Why</th></tr>'+r.moveList.map(function(m){return '<tr><td>'+htmlEsc(m.taskID)+'</td><td>'+htmlEsc(m.post)+'</td><td>'+htmlEsc(m.from)+' → <b>'+htmlEsc(m.to)+'</b></td><td>'+htmlEsc(why[m.mode]||m.mode)+'</td></tr>';}).join('')+'</table></div>'+(r.moves>r.moveList.length?'<div class="po-hint">…and '+(r.moves-r.moveList.length)+' more</div>':''):'<p>No task needs to move.</p>')
+      +(r.noPost&&r.noPost.length?'<p style="margin-top:10px">These officers have open tasks but are <b>not in any post</b>, so their tasks stay as they are:</p><div class="po-hint">'+r.noPost.map(function(x){return htmlEsc(x.name)+' ('+x.tasks+')';}).join(', ')+'</div>':'');
+    id('poLinkBody').innerHTML=h;id('poLinkGo').disabled=!(r.link||r.moves);
+  });
+}
+function poLinkGo(){
+  var b=id('poLinkGo');b.disabled=true;
+  gasCall('serverPostsLink',S.token,{dryRun:false}).then(function(r){
+    b.disabled=false;
+    if(!r||!r.success){toast((r&&r.message)||'Failed.','error');return;}
+    toast(r.link+' tasks linked'+(r.moves?', '+r.moves+' moved':'')+'.','ok');closeModal('mPostLink');S._taskSyncTime=null;S._fullList=null;poLoad();
+  }).catch(function(){b.disabled=false;toast('No internet – nothing was saved.','error');});
+}
+// ── Task Entry: pick by post ──
+function poDeptKey(d){var k=String(d||'').toUpperCase().replace(/\s/g,'');return k==='WATERSUPPLY'?'ENGINEERING':k;}
+function poTaskOptions(dept){
+  var ps=poLookup();if(!ps.length)return null;
+  var key=poDeptKey(dept),zone=V('t-zone'),zn=(/ZONE-(\d)/i.exec(zone)||[])[1],want=zn?'Zone-'+zn:(zone?'Main Office':'');
+  var list=ps.filter(function(p){return poDeptKey(p.section)===key;});
+  if(!list.length)return null;
+  list.sort(function(a,b){return (a.office===want?0:1)-(b.office===want?0:1);});
+  return list;
+}
+function poOptLabel(p){
+  var who=p.respName||'nobody',tag=p.respMode==='charge'?' ('+(p.chargeType==='Additional charge'?'Addl.':'i/c')+')':p.respMode==='up'?' (vacant → post above)':'';
+  return p.label+(p.wards&&!/–|all/i.test(p.wards)&&p.wards.length<30?' · W '+p.wards:'')+' — '+who+tag;
+}
+// tag on an officer's own task rows when it came through a charge / vacant chair
+function poTaskTag(t){
+  if(!t||!t.postID)return '';var p=poById(t.postID),me=S.user?String(S.user.userID):'';
+  if(!p||p.respID!==me||p.holderID===me)return '';
+  return p.label+(p.respMode==='charge'?(p.chargeType==='Additional charge'?' (Addl.)':' (i/c)'):' (vacant)');
+}
+
+// ════════════════════════════════════════════════════════════
 // v147 PRESS NEWS → TASK → ATR (Action Taken Report)
 // ════════════════════════════════════════════════════════════
 var PR={from:'',to:'',items:null,loading:false,photo:null,papers:['Dinamalar','Daily Thanthi','Dinakaran','Dinamani','Malai Malar','Maalaimurasu','Tamil Murasu','Hindu Tamil Thisai','The Hindu','Times of India','The New Indian Express','Deccan Chronicle']};
@@ -8579,6 +8984,7 @@ function passRowTags(t,wrap){
   if(t.passRet&&String(t.officerID)===me)tag('↩ Returned','pd-t-ret',t.passRet.by+': '+t.passRet.reason+(t.passRet.note?' — '+t.passRet.note:''));
   else if(t.team)tag('👥 My team','pd-t-team','You passed this to '+(t.officerName||''));
   if(t.taskType==='Press News')tag('📰 Press','pr-tag','From a newspaper cutting — needs ATR + AFTER photo');
+  var poT=poTaskTag(t);if(poT)tag('📌 '+poT,'po-tag','You get this because you hold the charge of '+poT);
   if((t.passBack||0)>2)tag('⚠ Bounced '+t.passBack+'×','pd-t-bnc','Sent back '+t.passBack+' times — please give it to the right officer directly');
 }
 function passBannerHTML(tasks){
@@ -9932,9 +10338,16 @@ function onAddDeptChange(){
   sel.innerHTML='<option value="">Select Officer</option>';
   if(!dept)return;
   var officers=(S.lookup&&S.lookup.officers)||[];
+  var poList=poTaskOptions(dept),inPost={}; // v149: pick by post (chair)
+  if(poList){
+    var og=document.createElement('optgroup');og.label='By post (work goes to whoever holds it today)';
+    poList.forEach(function(p){var opt=document.createElement('option');opt.value=p.respID||'';opt.disabled=!p.respID;opt.textContent=poOptLabel(p);opt.dataset.name=p.respName||'';opt.dataset.desig=p.label;opt.dataset.dept=dept;opt.dataset.post=p.id;og.appendChild(opt);if(p.holderID)inPost[p.holderID]=1;if(p.chargeID)inPost[p.chargeID]=1;});
+    sel.appendChild(og);
+    var og2=document.createElement('optgroup');og2.label='Other officers';sel.appendChild(og2);sel=og2;
+  }
   for(var i=0;i<officers.length;i++){
     var o=officers[i];
-    if(o.department===dept||o.dept===dept){
+    if((o.department===dept||o.dept===dept)&&!(poList&&inPost[o.userID])){
       var opt=document.createElement('option');
       opt.value=o.userID;
       opt.textContent=o.name+(o.designation?' — '+o.designation:'');
@@ -9950,16 +10363,17 @@ function addOfficerToList(){
   if(!deptEl||!deptEl.value){toast('Select a department first.','info');return;}
   if(!offEl||!offEl.value){toast('Select an officer.','info');return;}
   var sel=offEl.selectedOptions&&offEl.selectedOptions[0];if(!sel)return;
-  var uid=offEl.value;
+  var uid=offEl.value,postSel=sel.dataset.post||'';
   // Check duplicate
   for(var i=0;i<MO.officers.length;i++){
-    if(MO.officers[i].officerID===uid){toast('Officer already added.','info');return;}
+    if(MO.officers[i].officerID===uid&&(MO.officers[i].postID||'')===postSel){toast('Officer already added.','info');return;}
   }
   MO.officers.push({
     officerID:   uid,
     officerName: sel.dataset.name||sel.textContent.split('—')[0].trim(),
     designation: sel.dataset.desig||'',
-    department:  deptEl.value
+    department:  deptEl.value,
+    postID:      postSel // v149
   });
   // Auto-fill hidden designation field from first officer's designation
   if(MO.officers.length===1){
@@ -10018,6 +10432,7 @@ function saveTaskMultiOfficer(){
     t.officerName= MO.officers[i].officerName;
     t.designation= MO.officers[i].designation;
     t.department=  MO.officers[i].department;
+    t.postID=      MO.officers[i].postID||'';
     tasks.push(t);
   }
   showLoader('Creating '+tasks.length+' tasks...');
@@ -12829,7 +13244,7 @@ function saveUser(){
   showLoader('Saving user...');
   gasCall(uid?'serverUpdateUser':'serverCreateUser',S.token,d).then(function(r){
     btnRelease('saveUser');hideLoader();closeModal('mUser');
-    if(r&&r.success){toast(uid?'User updated!':'User created!','ok');loadUsers();loadLookup();}
+    if(r&&r.success){toast(uid?'User updated!':'User created!','ok');loadUsers();loadLookup();if(!uid&&r.userID)poAfterUserSaved(r.userID);}
     else toast((r&&r.message)||'Failed.','error');
   });
 }
@@ -12967,7 +13382,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v148',APP_VERSION_DATE='29 Nov 2026';
+var APP_VERSION='v149',APP_VERSION_DATE='30 Nov 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
