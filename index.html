@@ -1724,7 +1724,9 @@ tbody tr:hover { background: var(--surface2); }
 .mn-kind{display:flex;gap:8px;margin-bottom:12px}.mn-kind button{flex:1;border:1.5px solid var(--border);background:var(--surface);border-radius:10px;padding:10px;font-weight:700;font-size:14px;cursor:pointer;color:var(--tx2)}.mn-kind button.on{border-color:#0284c7;background:#e0f2fe;color:#075985}
 .mn-prow{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--border)}.mn-prow>b{color:var(--tx3);width:18px;flex-shrink:0;padding-top:2px}
 .mn-ptxt{font-size:13.5px;line-height:1.4;color:var(--tx1)}
-.mn-who{max-width:190px;font-size:12px;font-weight:700;border-radius:8px;padding:5px 6px;border:1.5px solid var(--border)}.mn-who.auto{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}.mn-who.def{background:var(--surface2);color:var(--tx2)}.mn-who.none{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.mn-many{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;border:1.5px dashed #a5b4fc;background:#fff;color:#3730a3;border-radius:8px;padding:5px 6px;cursor:pointer}.mn-many-list{max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:4px 10px}.mn-many-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 4px;font-size:13px;color:#3730a3}.mn-many-h button{font-size:11.5px;border:1px solid #a5b4fc;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 9px;cursor:pointer}.mn-many-r{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer}.mn-many-r input{width:18px;height:18px}
+.mn-whobox{display:flex;flex-direction:column;gap:4px;width:250px;flex-shrink:0}.mn-xchip{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#e0e7ff;color:#3730a3;border-radius:8px;padding:3px 4px 3px 8px;font-size:11.5px;font-weight:700}.mn-xchip button{border:0;background:transparent;color:#3730a3;cursor:pointer;font-size:12px;padding:0 4px}.mn-add{font-size:12px;border:1.5px dashed #a5b4fc;border-radius:8px;padding:4px 6px;color:#3730a3;background:#fff}
+.mn-who{width:100%;font-size:12px;font-weight:700;border-radius:8px;padding:5px 6px;border:1.5px solid var(--border)}.mn-who.auto{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}.mn-who.def{background:var(--surface2);color:var(--tx2)}.mn-who.none{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
 .mn-dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px}.mn-dot.auto{background:#c7d2fe}.mn-dot.def{background:#e2e8f0}.mn-dot.none{background:#fecaca}
 .mn-hint{display:flex;gap:8px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--tx2);margin:-4px 0 12px}.mn-hint .mi{font-size:18px;color:#0284c7}
 .mn-urg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#b91c1c;cursor:pointer}.mn-urg input{width:16px;height:16px;accent-color:#dc2626}
@@ -1735,7 +1737,7 @@ tbody tr:hover { background: var(--surface2); }
 .mn-rvl-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}.mn-rvl-row.gone{opacity:.35}.mn-rvl-b{display:flex;flex-direction:column;gap:5px;min-width:90px}
 .mn-rvcard{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.mn-rvcard div{background:var(--surface2);border-radius:10px;padding:8px 10px;font-size:13px}.mn-rvcard b{display:block}.mn-rvcard span{color:var(--tx3);font-size:12px}.mn-rvcard em{color:#b91c1c;font-style:normal;font-weight:700}
 .in-dash.mn-dash{border-left-color:#0284c7}.in-dash.mn-dash>.material-icons-round:first-child{color:#0284c7}
-@media (max-width:700px){.mn-acts{margin-left:0;width:100%}.mn-acts .btn{flex:1;justify-content:center}.mn-tabs{width:100%}.mn-tab{flex:1;padding:8px 6px;font-size:12.5px}.mn-who{max-width:130px}.mn-prow{flex-wrap:wrap}.mn-rvl-row{flex-direction:column}.mn-rvl-b{flex-direction:row}}
+@media (max-width:700px){.mn-acts{margin-left:0;width:100%}.mn-acts .btn{flex:1;justify-content:center}.mn-tabs{width:100%}.mn-tab{flex:1;padding:8px 6px;font-size:12.5px}.mn-whobox{width:100%}.mn-prow{flex-wrap:wrap}.mn-rvl-row{flex-direction:column}.mn-rvl-b{flex-direction:row}}
 .pd-task{background:var(--surface2);border-left:4px solid #7c3aed;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .pd-task-id{font-size:12px;font-weight:700;color:var(--c-blue)}.pd-task-desc{font-size:14px;font-weight:600;margin:2px 0}.pd-task-meta{font-size:12.5px;color:var(--tx3)}
 .pd-step{font-size:14px;font-weight:700;margin:14px 0 6px;color:var(--tx1)}
@@ -7937,6 +7939,29 @@ function mnToday(){return new Date(Date.now()+5.5*3600e3).toISOString().slice(0,
 function mnFmt(y){return y?fDateShort(y):'';}
 function mnOfficers(){return ((S.lookup&&S.lookup.officers)||[]).filter(function(o){return o.role!=='Admin';});}
 function mnUser(id){var l=mnOfficers();for(var i=0;i<l.length;i++)if(String(l[i].userID)===String(id))return l[i];return null;}
+// v153: designation shown next to every officer (short in lists, full in the PDF)
+var MN_RANK=['DC','AC','CHO','SE','EE','AEE','AE','JE','SO','SI','TA'];
+function mnTitleCase(t){return String(t||'').toLowerCase().replace(/\b([a-z])/g,function(m){return m.toUpperCase();}).replace(/\b(Ii|Iii|Iv)\b/g,function(m){return m.toUpperCase();}).replace(/\((\w)/g,function(m,a){return '('+a.toUpperCase();});}
+function mnShort(o){if(!o)return '';var c=pCode(o.designation);if(c==='COMM')c='';var z=pZone(o.zone);return (c||mnTitleCase(o.designation))+(z&&c&&c!=='DC'&&c!=='CHO'&&c!=='SE'?' Zone-'+z:'');}
+function mnFullDesig(id){var o=mnUser(id);return o?mnTitleCase(o.designation):'';}
+function mnOptLabel(o){return mnShort(o)+' — '+o.name;}
+// v153: officers grouped DESIGNATION-WISE (rank order); inside a group the note's zone comes first
+var MN_GRP=[['DC','Deputy Commissioner'],['AC','Assistant Commissioners'],['CHO','City Health Officer'],['SE','City / Superintending Engineer'],['EE','Executive Engineers'],['AEE','Assistant Executive Engineers'],['AE','Assistant Engineers / Junior Engineers'],['SO','Sanitary Officers'],['SI','Sanitary Inspectors'],['TA','Technical Assistants']];
+function mnGrpOf(o){var c=pCode(o.designation);if(c==='JE')c='AE';for(var i=0;i<MN_GRP.length;i++)if(MN_GRP[i][0]===c)return i;return MN_GRP.length;}
+function mnGroups(zone,skip){
+  var z=pZone(zone),g={};
+  mnOfficers().forEach(function(o){if(skip&&skip[String(o.userID)])return;var k=mnGrpOf(o);(g[k]=g[k]||[]).push(o);});
+  function zr(o){var oz=pZone(o.zone);return oz?(z&&oz===z?0:2+Number(oz)):1;}
+  return Object.keys(g).map(Number).sort(function(a,b){return a-b;}).map(function(k){
+    return {label:k<MN_GRP.length?MN_GRP[k][1]:'Other officers',list:g[k].sort(function(a,b){return zr(a)-zr(b)||String(a.name).localeCompare(String(b.name));})};});
+}
+function mnOffOpts(cur,zone,skip){
+  return mnGroups(zone,skip).map(function(G){return '<optgroup label="'+htmlEsc(G.label)+'">'+G.list.map(function(o){return '<option value="'+htmlEsc(o.userID)+'"'+(String(o.userID)===String(cur)?' selected':'')+'>'+htmlEsc(mnOptLabel(o))+'</option>';}).join('')+'</optgroup>';}).join('');
+}
+// officers of one kind in a zone (for "all SIs of Zone-2")
+function mnAllOf(code,z){return mnOfficers().filter(function(o){var c=pCode(o.designation);return (code==='AE'?(c==='AE'||c==='JE'):c===code)&&pZone(o.zone)===String(z);}).map(function(o){return String(o.userID);});}
+// rows of one point number together (a point given to several officers is saved as one row per officer)
+function mnGroupNo(pts){var out=[],at={};pts.forEach(function(p){var k=p.no+'|'+p.text;if(!(k in at)){at[k]=out.length;out.push({no:p.no,text:p.text,section:p.section,due:p.due,list:[]});}out[at[k]].list.push(p);});return out;}
 
 // ════════════════════════════════════════════════════════════
 // v149 POSTS & CHARGES — a task goes to the chair, not the person
@@ -8638,7 +8663,8 @@ function mnUpdateAsk(pid){
   openModal('mGeneric');setTimeout(function(){var t=id('mnUpdTxt');if(t)t.focus();},200);
 }
 function mnOfficerSelect(idAttr,list,cur){
-  return '<select class="f-sel" id="'+idAttr+'" style="font-size:15px"><option value="">— choose officer —</option>'+list.map(function(o){return '<option value="'+htmlEsc(o.userID)+'"'+(String(cur)===String(o.userID)?' selected':'')+'>'+htmlEsc(o.name)+' — '+htmlEsc(o.designation||'')+(o.zone&&!/MAIN/i.test(o.zone)?' ('+htmlEsc(o.zone)+')':'')+'</option>';}).join('')+'</select>';
+  var ok={};list.forEach(function(o){ok[String(o.userID)]=1;});var skip={};mnOfficers().forEach(function(o){if(!ok[String(o.userID)])skip[String(o.userID)]=1;});
+  return '<select class="f-sel" id="'+idAttr+'" style="font-size:15px"><option value="">— choose officer —</option>'+mnOffOpts(cur,'',skip)+'</select>';
 }
 function mnPassAsk(pid){
   var p=mnFindPt(pid);if(!p)return;
@@ -8687,9 +8713,10 @@ function mnShareWa(nid){
   var pts=mnPts().filter(function(p){return p.noteID===nid;}).sort(function(a,b){return a.no-b.no;});
   var ins=n.kind==='Inspection',last='',lines=[];
   // v146: the message now carries the points themselves, with who has each one
-  pts.forEach(function(p){
-    var g=p.section?mnSecName(p.section).toUpperCase():'';if(g&&g!==last){lines.push('\n*'+g+'*');last=g;}
-    lines.push(p.no+'. '+p.text.replace(/\n+/g,' / ')+' → _'+(p.ownerName||'Not assigned')+'_'+(!ins&&p.due&&!/\bby\s+\d/i.test(p.text)?' (by '+mnFmt(p.due)+')':''));
+  mnGroupNo(pts).forEach(function(G){
+    var g=G.section?mnSecName(G.section).toUpperCase():'';if(g&&g!==last){lines.push('\n*'+g+'*');last=g;}
+    var who=G.list.map(function(p){var o=mnUser(p.ownerID);return (p.ownerName||'Not assigned')+(o?' ('+mnShort(o)+')':'');}).join(', ');
+    lines.push(G.no+'. '+G.text.replace(/\n+/g,' / ')+' → _'+who+'_'+(!ins&&G.due&&!/\bby\s+\d/i.test(G.text)?' (by '+mnFmt(G.due)+')':''));
   });
   var head='*'+n.title+'*\n'+mnFmt(n.date)+(ins&&n.zone?' · '+n.zone:'')+'\n';
   var foot='\n\n'+(ins?'These are now tasks in TMS — please update with photos:':'Please open TMS and update your points:')+'\n'+mnLink(nid);
@@ -8712,9 +8739,11 @@ function mnShowNote(nid){
   var h='<div class="mn-meta" style="margin-bottom:10px">'+htmlEsc(mnFmt(n.date))+' · added by '+htmlEsc(n.createdByName||'')+'</div>';
   groups.forEach(function(g){
     h+='<div class="mn-ghd">'+htmlEsc(mnSecName(g.k))+'</div>';
-    g.list.forEach(function(p){var tid=p.status==='Task'?((p.log||[]).filter(function(l){return l.task;})[0]||{}).task:'';
-      h+='<div class="mn-nrow'+(p.status==='Closed'?' cl':'')+'"><b>'+p.no+'.</b><div style="flex:1;min-width:0">'+htmlEsc(p.text).replace(/\n/g,'<br>')+'<div class="mn-meta">→ '+htmlEsc(p.ownerName||'Not assigned')+(p.due?' · by '+htmlEsc(mnFmt(p.due)):'')+' · '
-        +(tid?'<a href="#" class="mn-tlink" onclick="event.preventDefault();mnOpenTask(\''+htmlEsc(tid)+'\')"><span class="material-icons-round" style="font-size:14px">assignment</span> Task '+htmlEsc(tid)+'</a>':'<span class="mn-st '+(p.status==='Closed'?'cl':p.status==='Done'?'dn':'op')+'">'+htmlEsc(p.status==='Open'?'Pending':p.status)+'</span>')+'</div></div></div>';});
+    mnGroupNo(g.list).forEach(function(G){var allCl=G.list.every(function(p){return p.status==='Closed';});
+      h+='<div class="mn-nrow'+(allCl?' cl':'')+'"><b>'+G.no+'.</b><div style="flex:1;min-width:0">'+htmlEsc(G.text).replace(/\n/g,'<br>')
+        +G.list.map(function(p){var tid=p.status==='Task'?((p.log||[]).filter(function(l){return l.task;})[0]||{}).task:'',o=mnUser(p.ownerID);
+          return '<div class="mn-meta">→ '+htmlEsc(p.ownerName||'Not assigned')+(o?' <span style="color:var(--tx3)">('+htmlEsc(mnShort(o))+')</span>':'')+(p.due?' · by '+htmlEsc(mnFmt(p.due)):'')+' · '
+          +(tid?'<a href="#" class="mn-tlink" onclick="event.preventDefault();mnOpenTask(\''+htmlEsc(tid)+'\')"><span class="material-icons-round" style="font-size:14px">assignment</span> Task '+htmlEsc(tid)+'</a>':'<span class="mn-st '+(p.status==='Closed'?'cl':p.status==='Done'?'dn':'op')+'">'+htmlEsc(p.status==='Open'?'Pending':p.status)+'</span>')+'</div>';}).join('')+'</div></div>';});
   });
   var top=mnTop();
   h+='<div class="pd-btns"><button class="btn btn-ghost" onclick="mnPrintNote(\''+nid+'\')"><span class="material-icons-round mi">picture_as_pdf</span> PDF</button>'+(top?'<button class="btn mn-b wa" onclick="mnShareWa(\''+nid+'\')"><span class="material-icons-round mi">chat</span> WhatsApp</button><button class="btn btn-ghost" style="color:#b91c1c" onclick="mnDelete(\''+nid+'\')"><span class="material-icons-round mi">delete</span> Delete</button>':'')+'<button class="btn btn-primary" onclick="closeModal(\'mGeneric\')">Close</button></div>';
@@ -8736,19 +8765,21 @@ function mnPrintNote(nid){
   var pts=mnPts().filter(function(p){return p.noteID===nid;}).sort(function(a,b){return a.no-b.no;}),esc=htmlEsc,last='';
   var ins=n.kind==='Inspection',cols=ins?3:4; // v146: field inspection — no Target column, no signature line
   var h='<h1>SALEM CITY MUNICIPAL CORPORATION</h1><h2>'+esc(n.title)+'</h2><div class="d">DATE: '+esc(mnFmt(n.date))+(ins&&n.zone?' · '+esc(n.zone):'')+'</div><table><tr><th style="width:6%">S.No</th><th>Point</th><th style="width:'+(ins?'28':'22')+'%">Concern Official</th>'+(ins?'':'<th style="width:12%">Target</th>')+'</tr>';
-  pts.forEach(function(p){var g=p.section?mnSecName(p.section).toUpperCase():'';if(g&&g!==last){h+='<tr class="g"><td colspan="'+cols+'">'+esc(g)+'</td></tr>';last=g;}
-    var tid=p.status==='Task'?((p.log||[]).filter(function(l){return l.task;})[0]||{}).task:'';
-    h+='<tr><td class="c">'+p.no+'</td><td>'+esc(p.text).replace(/\n/g,'<br>')+(tid?'<br><small>Task: '+esc(tid)+'</small>':'')+'</td><td>'+esc(p.ownerName||'')+'</td>'+(ins?'':'<td class="c">'+esc(p.due?mnFmt(p.due):'')+'</td>')+'</tr>';});
+  mnGroupNo(pts).forEach(function(G){var g=G.section?mnSecName(G.section).toUpperCase():'';if(g&&g!==last){h+='<tr class="g"><td colspan="'+cols+'">'+esc(g)+'</td></tr>';last=g;}
+    var many=G.list.length>1,tids=[];
+    var who=G.list.map(function(p){var tid=p.status==='Task'?((p.log||[]).filter(function(l){return l.task;})[0]||{}).task:'';if(tid&&!many)tids.push(tid);var dg=mnFullDesig(p.ownerID);
+      return '<div class="o">'+esc(p.ownerName||'')+(dg?'<small>'+esc(dg)+'</small>':'')+(tid&&many?'<small class="t">'+esc(tid)+'</small>':'')+'</div>';}).join('');
+    h+='<tr><td class="c">'+G.no+'</td><td>'+esc(G.text).replace(/\n/g,'<br>')+(tids.length?'<br><small>Task: '+tids.map(esc).join(', ')+'</small>':'')+'</td><td>'+who+'</td>'+(ins?'':'<td class="c">'+esc(G.due?mnFmt(G.due):'')+'</td>')+'</tr>';});
   h+='</table>'+(ins?'':'<div class="f">Commissioner<br>Salem City Municipal Corporation</div>');
-  var css='@page{size:A4;margin:14mm}body{font-family:"Times New Roman",serif;font-size:12px;color:#000}h1{text-align:center;font-size:15px;margin:0}h2{text-align:center;font-size:13.5px;margin:4px 0 2px;text-transform:uppercase}.d{text-align:center;font-weight:bold;margin-bottom:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}td.c{text-align:center}tr.g td{background:#f3f3f3;font-weight:bold}tr{page-break-inside:avoid}.f{margin-top:30px;text-align:right;font-weight:bold}';
+  var css='@page{size:A4;margin:14mm}body{font-family:"Times New Roman",serif;font-size:12px;color:#000}h1{text-align:center;font-size:15px;margin:0}h2{text-align:center;font-size:13.5px;margin:4px 0 2px;text-transform:uppercase}.d{text-align:center;font-weight:bold;margin-bottom:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}td.c{text-align:center}tr.g td{background:#f3f3f3;font-weight:bold}tr{page-break-inside:avoid}.o{margin-bottom:4px}.o small{display:block;font-size:10.5px;color:#333}.o small.t{font-size:9.5px;color:#666}.f{margin-top:30px;text-align:right;font-weight:bold}';
   var w=window.open('','_blank');if(!w){toast('Please allow pop-ups to print.','error');return;}
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(n.title+' '+n.date)+'</title><style>'+css+'</style></head><body>'+h+'<script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close();
 }
 // ── NEW NOTE: paste once, TMS splits and finds the owner ──
-var MNN={kind:'Meeting',points:[],owners:{},timer:null};
+var MNN={kind:'Meeting',points:[],owners:{},extras:{},touched:{},timer:null};
 function mnNewOpen(){
   if(!mnTop())return;
-  MNN={kind:'Meeting',points:[],owners:{},timer:null};
+  MNN={kind:'Meeting',points:[],owners:{},extras:{},touched:{},timer:null};
   var titles={};MN_TITLES.forEach(function(t){titles[t]=1;});((MN.data&&MN.data.notes)||[]).forEach(function(n){titles[n.title]=1;});
   id('mnTitleList').innerHTML=Object.keys(titles).map(function(t){return '<option value="'+htmlEsc(t)+'">';}).join('');
   id('mnDate').value=mnToday();id('mnTitle').value='';id('mnRaw').value='';id('mnDefSec').value='';id('mnZoneSel').value='';
@@ -8823,22 +8854,65 @@ function mnPreview(){
   var pts=mnParse(V('mnRaw'),defSec);
   MNN.urgent=MNN.urgent||{};
   MNN.points=pts.map(function(p,i){var d=mnDetect(p.text,p.section,p.official,MNN.kind,zone),key=i+'|'+p.text.slice(0,40);
-    var chosen=MNN.owners[key]!==undefined?MNN.owners[key]:d.id;return {text:p.text,section:p.section,ownerID:chosen,how:MNN.owners[key]!==undefined?'you':d.how,due:mnDue(p.text),key:key,urgent:!!MNN.urgent[key]||/\burgent\b|\bimmediate(ly)?\b/i.test(p.text)};});
+    var chosen=MNN.owners[key]!==undefined?MNN.owners[key]:d.id,how=MNN.owners[key]!==undefined?'you':d.how;
+    // v153: "concerned S.I." / "all SIs" in an inspection → every SI of that zone
+    var auto=[];
+    // "all S.I.s" / "respective S.I.s" → every SI of the zone. "concerned S.I." → the zone SO (one task; add more if needed)
+    if(MNN.owners[key]===undefined&&!MNN.touched[key]&&pZone(zone)){
+      if(/\b(all|respective)\s+(the\s+)?S\.?\s?I\.?s?\b/i.test(p.text)){var sis=mnAllOf('SI',pZone(zone));if(sis.length){chosen=sis[0];how='name';auto=sis.slice(1);}}
+      else if(/\bconcern(ed)?\s+(the\s+)?S\.?\s?I\.?\b/i.test(p.text)&&d.how!=='name'){var so=mnAllOf('SO',pZone(zone));if(so.length){chosen=so[0];how='name';}}
+    }
+    var ex=(MNN.touched[key]?(MNN.extras[key]||[]):auto).filter(function(x){return x&&String(x)!==String(chosen)&&mnUser(x);});
+    return {text:p.text,section:p.section,ownerID:chosen,extra:ex,how:how,due:mnDue(p.text),key:key,urgent:!!MNN.urgent[key]||/\burgent\b|\bimmediate(ly)?\b/i.test(p.text)};});
   var noSec=MNN.kind==='Meeting'&&MNN.points.some(function(p){return !p.section;});
   var sb=id('mnSaveBtn');
   if(!MNN.points.length){box.innerHTML='<div class="mn-meta" style="padding:10px 0">The points will appear here as you paste.</div>';sb.disabled=true;sb.innerHTML='<span class="material-icons-round mi">send</span> '+(MNN.kind==='Inspection'?'Create tasks':'Save &amp; share');return;}
-  sb.disabled=false;sb.innerHTML=MNN.kind==='Inspection'?'<span class="material-icons-round mi">add_task</span> Create '+MNN.points.length+' task'+(MNN.points.length>1?'s':''):'<span class="material-icons-round mi">send</span> Save &amp; share';
-  var offs=mnOfficers();
+  var nTasks=MNN.points.reduce(function(a,p){return a+(p.ownerID?1:0)+p.extra.length;},0)||MNN.points.length;
+  sb.disabled=false;sb.innerHTML=MNN.kind==='Inspection'?'<span class="material-icons-round mi">add_task</span> Create '+nTasks+' task'+(nTasks>1?'s':''):'<span class="material-icons-round mi">send</span> Save &amp; share';
+  var zq=pZone(zone),quick=(zq?[zq]:['1','2','3','4']).map(function(z){return ['SI','AE','AEE','SO'].map(function(c){var n=mnAllOf(c,z).length;return n?'<option value="@'+c+'@'+z+'">All '+(c==='AE'?'AE/JE':c)+' – Zone-'+z+' ('+n+')</option>':'';}).join('');}).join('');
   box.innerHTML=(noSec?'<div class="mn-warn">Some points have no section heading — choose a <b>Section</b> above, or add headings like ENGINEERING / PUBLIC HEALTH.</div>':'')
     +MNN.points.map(function(p,i){var u=mnUser(p.ownerID);
       return '<div class="mn-prow"><b>'+(i+1)+'</b><div style="flex:1;min-width:0"><div class="mn-ptxt">'+htmlEsc(p.text).replace(/\n/g,'<br>')+'</div><div class="mn-meta">'+(p.section?'<span class="mn-sec '+mnSecCls(p.section)+'">'+htmlEsc(mnSecName(p.section))+'</span>':'')+(p.due?' <span class="due">by '+htmlEsc(mnFmt(p.due))+'</span>':'')
         +(MNN.kind==='Inspection'?' <label class="mn-urg"><input type="checkbox" data-i="'+i+'" onchange="mnUrgPick(this)"'+(p.urgent?' checked':'')+'> Urgent</label>':'')+'</div></div>'
-        +'<select class="mn-who '+(p.ownerID?(p.how==='name'||p.how==='you'?'auto':'def'):'none')+'" data-i="'+i+'" onchange="mnOwnerPick(this)"><option value="">Not assigned</option>'
-        +offs.map(function(o){return '<option value="'+htmlEsc(o.userID)+'"'+(String(o.userID)===String(p.ownerID)?' selected':'')+'>'+htmlEsc(o.name)+' · '+htmlEsc(o.designation||'')+'</option>';}).join('')+'</select></div>';}).join('')
+        +'<div class="mn-whobox"><select class="mn-who '+(p.ownerID?(p.how==='name'||p.how==='you'?'auto':'def'):'none')+'" data-i="'+i+'" onchange="mnOwnerPick(this)"><option value="">Not assigned</option>'
+        +mnOffOpts(p.ownerID,zone)+'</select>'
+        +p.extra.map(function(x){var o=mnUser(x);return '<span class="mn-xchip">'+htmlEsc(mnOptLabel(o))+'<button type="button" title="Remove" onclick="mnExtraDel('+i+',\''+htmlEsc(x)+'\')">✕</button></span>';}).join('')
+        +'<button type="button" class="mn-many" onclick="mnManyOpen('+i+')"><span class="material-icons-round" style="font-size:15px">checklist</span> '+(p.extra.length?'Change officers ('+(1+p.extra.length)+')':'Give to several officers')+'</button>'
+        +(p.ownerID?'<select class="mn-add" data-i="'+i+'" onchange="mnExtraAdd(this)"><option value="">+ Add another officer</option>'+(quick?'<optgroup label="Quick – everyone of a kind">'+quick+'</optgroup>':'')+mnOffOpts('',zone,(function(){var sk={};sk[String(p.ownerID)]=1;p.extra.forEach(function(x){sk[String(x)]=1;});return sk;})())+'</select>':'')
+        +'</div></div>';}).join('')
     +'<div class="mn-meta" style="margin-top:6px"><span class="mn-dot auto"></span> name found in the point &nbsp; <span class="mn-dot def"></span> section HOD'+(MNN.kind==='Inspection'?' / zone AC':'')+' &nbsp; <span class="mn-dot none"></span> not assigned — tap to change</div>';
 }
 function mnUrgPick(cb){var p=MNN.points[+cb.getAttribute('data-i')];if(p){MNN.urgent[p.key]=cb.checked;p.urgent=cb.checked;}}
-function mnOwnerPick(sel){var p=MNN.points[+sel.getAttribute('data-i')];if(p){MNN.owners[p.key]=sel.value;mnPreview();}}
+function mnOwnerPick(sel){var p=MNN.points[+sel.getAttribute('data-i')];if(p){MNN.owners[p.key]=sel.value;if(!MNN.touched[p.key]){MNN.extras[p.key]=p.extra.slice();MNN.touched[p.key]=1;}mnPreview();}}
+// v153: give one point to several officers (each gets his own task / point)
+function mnExtraAdd(sel){var p=MNN.points[+sel.getAttribute('data-i')],v=sel.value;if(!p||!v)return;
+  var add=v.charAt(0)==='@'?mnAllOf(v.split('@')[1],v.split('@')[2]):[v],cur=p.extra.slice();
+  add.forEach(function(x){if(String(x)!==String(p.ownerID)&&cur.indexOf(String(x))<0)cur.push(String(x));});
+  MNN.extras[p.key]=cur;MNN.touched[p.key]=1;MNN.owners[p.key]=p.ownerID;mnPreview();}
+// v153: tick several officers at once (grouped designation-wise)
+function mnManyOpen(i){
+  var p=MNN.points[i];if(!p)return;var zone=V('mnZoneSel'),on={};if(p.ownerID)on[String(p.ownerID)]=1;p.extra.forEach(function(x){on[String(x)]=1;});
+  var z=pZone(zone);
+  id('mGenericTitle').textContent='Point '+(i+1)+' – choose officers';
+  id('mGenericBody').innerHTML='<div class="pd-task"><div class="pd-task-desc">'+htmlEsc(p.text.slice(0,200))+'</div></div>'
+    +'<input class="f-ctrl" placeholder="Search name…" oninput="mnManyFilter(this.value)" style="margin:8px 0">'
+    +'<div class="mn-many-list">'+mnGroups(zone).map(function(G,gi){
+      var zl=G.list.filter(function(o){return z&&pZone(o.zone)===z;}).length;
+      return '<div class="mn-many-g"><div class="mn-many-h"><b>'+htmlEsc(G.label)+'</b>'+(zl>1?'<button type="button" onclick="mnManyZone('+gi+',\''+z+'\')">Tick all of Zone-'+z+' ('+zl+')</button>':'')+'</div>'
+        +G.list.map(function(o){return '<label class="mn-many-r" data-g="'+gi+'" data-z="'+htmlEsc(pZone(o.zone)||'')+'" data-n="'+htmlEsc(String(o.name).toLowerCase())+'"><input type="checkbox" class="mnManyCb" value="'+htmlEsc(o.userID)+'"'+(on[String(o.userID)]?' checked':'')+' onchange="mnManyCount()"> '+htmlEsc(mnOptLabel(o))+'</label>';}).join('')+'</div>';}).join('')+'</div>'
+    +'<div class="pd-btns"><span id="mnManyN" style="flex:1;align-self:center;font-weight:700"></span><button class="btn btn-ghost" onclick="closeModal(\'mGeneric\')">Cancel</button><button class="btn btn-primary" onclick="mnManySave('+i+')">Done</button></div>';
+  openModal('mGeneric');mnManyCount();
+}
+function mnManyCount(){var n=document.querySelectorAll('.mnManyCb:checked').length,e=id('mnManyN');if(e)e.textContent=n+' officer'+(n===1?'':'s')+' ticked'+(MNN.kind==='Inspection'&&n?' = '+n+' task'+(n>1?'s':''):'');}
+function mnManyZone(gi,z){document.querySelectorAll('.mn-many-r[data-g="'+gi+'"][data-z="'+z+'"] input').forEach(function(cb){cb.checked=true;});mnManyCount();}
+function mnManyFilter(q){q=String(q||'').toLowerCase().trim();document.querySelectorAll('.mn-many-r').forEach(function(r){r.style.display=!q||r.getAttribute('data-n').indexOf(q)>=0?'':'none';});}
+function mnManySave(i){
+  var p=MNN.points[i];if(!p)return;
+  var ids=Array.prototype.map.call(document.querySelectorAll('.mnManyCb:checked'),function(cb){return cb.value;});
+  if(p.ownerID&&ids.indexOf(String(p.ownerID))>0){ids.splice(ids.indexOf(String(p.ownerID)),1);ids.unshift(String(p.ownerID));}
+  MNN.owners[p.key]=ids[0]||'';MNN.extras[p.key]=ids.slice(1);MNN.touched[p.key]=1;closeModal('mGeneric');mnPreview();
+}
+function mnExtraDel(i,x){var p=MNN.points[i];if(!p)return;MNN.extras[p.key]=p.extra.filter(function(y){return String(y)!==String(x);});MNN.touched[p.key]=1;MNN.owners[p.key]=p.ownerID;mnPreview();}
 function mnSave(){
   var title=V('mnTitle').trim(),date=V('mnDate');
   if(!title){toast('Please choose or type the meeting name.','error');return;}
@@ -8846,7 +8920,7 @@ function mnSave(){
   if(MNN.kind==='Inspection'&&!V('mnZoneSel')){toast('Please choose the zone.','error');return;}
   if(MNN.kind==='Inspection'){var miss=MNN.points.map(function(p,i){return p.ownerID?0:i+1;}).filter(Boolean);if(miss.length){toast('Please choose the officer for point '+miss.join(', ')+'.','error');return;}}
   var b=id('mnSaveBtn'),lbl=b.innerHTML;b.disabled=true;b.innerHTML='<span class="material-icons-round mi" style="animation:spin 1s linear infinite">sync</span> '+(MNN.kind==='Inspection'?'Creating tasks…':'Saving…');
-  gasCall('serverNotesSave',S.token,{kind:MNN.kind,date:date,title:title,zone:V('mnZoneSel'),raw:V('mnRaw'),points:MNN.points.map(function(p){return {text:p.text,section:p.section,ownerID:p.ownerID,due:p.due,urgent:p.urgent};})}).then(function(r){
+  gasCall('serverNotesSave',S.token,{kind:MNN.kind,date:date,title:title,zone:V('mnZoneSel'),raw:V('mnRaw'),points:MNN.points.map(function(p){return {text:p.text,section:p.section,ownerID:p.ownerID,ownerIDs:p.ownerID?[p.ownerID].concat(p.extra):[],due:p.due,urgent:p.urgent};})}).then(function(r){
     b.disabled=false;b.innerHTML=lbl;
     if(!r||!r.success){toast((r&&r.message)||'Could not save. Please try again.','error');return;}
     if(r.kind==='Inspection'){closeModal('mMnNew');toast(r.count+' task'+(r.count>1?'s':'')+' created'+(r.failed?' — '+r.failed+' could not be created, please check':'')+'. They are in Task Tracker.','ok');S._taskSyncTime=null;S._fullList=null;MN.tab='meet';MN.meetKind='Inspection';mnLoad(function(){mnTab('meet');});return;}
@@ -13490,7 +13564,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v152',APP_VERSION_DATE='30 Nov 2026';
+var APP_VERSION='v153',APP_VERSION_DATE='06 Dec 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
