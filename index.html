@@ -1950,7 +1950,7 @@ tbody tr:hover { background: var(--surface2); }
     <p class="login-sub">Task Management System &middot; Official Portal</p>
     <div class="fg">
       <label class="f-lbl">Username</label>
-      <input type="text" id="loginUser" class="f-inp" placeholder="Enter your username" autocomplete="username">
+      <input type="text" id="loginUser" class="f-inp" placeholder="Enter your username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
     </div>
     <div class="fg">
       <label class="f-lbl">Password</label>
@@ -2503,6 +2503,7 @@ tbody tr:hover { background: var(--surface2); }
       <div class="ph">
         <div class="ph-left"><h1>User Management</h1><p>Manage accounts and access rights</p></div>
         <div class="ph-actions" id="umUserActs">
+          <button class="btn btn-ghost btn-sm" onclick="blOpen()"><span class="material-icons-round mi">key</span> New logins for officers</button>
           <button class="btn btn-ghost btn-sm" onclick="showBulkImport()"><span class="material-icons-round mi">upload_file</span> Bulk Import</button>
           <button class="btn btn-primary" onclick="showUserModal()"><span class="material-icons-round mi">person_add</span> Add User</button>
         </div>
@@ -4171,7 +4172,7 @@ function doLogin(){
     btn.disabled=false;btn.textContent='Sign In to System';
     if(r&&r.success){
       resetSessionState(); // never carry the previous user's data forward
-      S.token=r.token;S.user=r.user;setTimeout(function(){try{outboxFlush();pqCount();photoQueueFlush();}catch(e){}},1500);
+      S.token=r.token;S.user=r.user;S._loginPw=p;setTimeout(function(){try{outboxFlush();pqCount();photoQueueFlush();}catch(e){}},1500);
       // Consume the bundled lookup data — this is what actually delivers
       // the single-round-trip login: without this, S.lookup stayed empty
       // and showApp()'s own fallback check always fired a SEPARATE
@@ -4297,6 +4298,7 @@ function showApp(){
       if(lkc&&lkc.success){S.lookup=lkc;populateSelects();}
     }
     go('dashboard');
+    if(u.mustChange)setTimeout(pwForceOpen,600); // v154: first login with the password given by Admin
     // If lookup wasn't bundled in the login response (e.g. auto-login
     // from remembered token path), fetch it now as a fallback.
     if(!S.lookup||!S.lookup.departments){
@@ -13457,6 +13459,18 @@ function doDeleteUser(){
   });
 }
 function showChangePwModal(){var f=['cp-current','cp-new','cp-confirm'];for(var i=0;i<f.length;i++){var e=id(f[i]);if(e)e.value='';}openModal('mChangePw');}
+// v154: first login → the officer must set his own password before using the app
+function pwForceOpen(){
+  var m=id('mChangePw');if(!m)return;S._forcePw=true;
+  var cur=id('cp-current');if(cur){cur.value=S._loginPw||'';cur.closest('.f-group').style.display=S._loginPw?'none':'';}
+  var al=m.querySelector('.alert');if(al)al.innerHTML='<span class="material-icons-round mi">waving_hand</span><div><b>Welcome, '+htmlEsc((S.user&&S.user.name)||'')+'!</b><br>This is your first login. Please set <b>your own password</b> now (at least 6 letters/numbers). Do not tell it to anyone.</div>';
+  m.querySelectorAll('.modal-close,.modal-ft .btn-ghost').forEach(function(b){b.style.display='none';});
+  openModal('mChangePw');
+}
+function pwForceDone(){
+  S._forcePw=false;S._loginPw='';if(S.user){S.user.mustChange=false;try{if(LS.get('sc-tok'))LS.set('sc-usr',JSON.stringify(S.user));}catch(e){}}
+  var m=id('mChangePw');if(m){m.querySelectorAll('.modal-close,.modal-ft .btn-ghost').forEach(function(b){b.style.display='';});var cur=id('cp-current');if(cur)cur.closest('.f-group').style.display='';var al=m.querySelector('.alert');if(al)al.innerHTML='<span class="material-icons-round mi">info</span>Enter your current password first, then set a new one.';}
+}
 function doChangePassword(){
   var current=V('cp-current'),nw=V('cp-new'),confirm=V('cp-confirm');
   if(!current||!nw||!confirm){toast('All fields are required.','error');return;}
@@ -13465,9 +13479,61 @@ function doChangePassword(){
   showLoader('Changing password...');
   gasCall('serverChangePassword',S.token,current,nw).then(function(r){
     hideLoader();
+    if(r&&r.success&&S._forcePw){closeModal('mChangePw');pwForceDone();['cp-current','cp-new','cp-confirm'].forEach(function(k){var e=id(k);if(e)e.value='';});toast('Password set. From now on, sign in with your new password.','ok');return;}
     if(r&&r.success){closeModal('mChangePw');toast('Password changed! Please sign in again.','ok');setTimeout(doLogout,2000);}
     else toast((r&&r.message)||'Failed. Check your current password.','error');
   });
+}
+// ── v154: new username + password for officers (to share), they set their own at first login ──
+var BL={list:null,done:null};
+function blOpen(){
+  id('mGenericTitle').textContent='New logins for officers';
+  id('mGenericBody').innerHTML='<div class="mn-empty"><div class="spinner" style="margin:0 auto 10px"></div>Preparing the list… (nothing is changed yet)</div>';openModal('mGeneric');
+  gasCall('serverBulkLogins',S.token,{dryRun:true}).then(function(r){
+    if(!r||!r.success){id('mGenericBody').innerHTML='<div class="mn-empty" style="color:var(--c-red)">'+htmlEsc((r&&r.message)||'Could not load.')+'</div>';return;}
+    BL.list=r.list;blRender();
+  }).catch(function(){id('mGenericBody').innerHTML='<div class="mn-empty" style="color:var(--c-red)">No internet. Please try again.</div>';});
+}
+function blRender(){
+  var l=BL.list||[];
+  id('mGenericBody').innerHTML='<div class="alert alert-info mb16" style="font-size:13px"><span class="material-icons-round mi">info</span><div>Every ticked officer gets: <b>username = his name</b> (small letters, no spaces) and a <b>new random password</b>. Their old password stops working at once. On first login, each officer <b>must set his own password</b>. Admin and Commissioner are not changed.</div></div>'
+    +'<div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="blTick(1)">Tick all</button><button class="btn btn-ghost btn-sm" onclick="blTick(0)">Clear</button><input class="f-ctrl" placeholder="Search…" oninput="mnManyFilter(this.value)" style="flex:1;min-width:120px;padding:6px 10px"></div>'
+    +'<div class="mn-many-list">'+l.map(function(x,i){var test=/\btest|demo/i.test(x.name+' '+x.oldUsername);
+      return '<label class="mn-many-r" data-n="'+htmlEsc(String(x.name).toLowerCase())+'"><input type="checkbox" class="blCb" value="'+i+'"'+(test?'':' checked')+' onchange="blCount()"><div style="flex:1;min-width:0"><b>'+htmlEsc(x.name)+'</b> <span style="color:var(--tx3);font-size:12px">'+htmlEsc([x.designation,x.zone].filter(Boolean).join(' · '))+'</span><div style="font-size:12px;color:#3730a3">username: <b>'+htmlEsc(x.username)+'</b>'+(x.oldUsername&&x.oldUsername!==x.username?' <span style="color:var(--tx3)">(was '+htmlEsc(x.oldUsername)+')</span>':'')+'</div></div></label>';}).join('')+'</div>'
+    +'<div class="pd-btns"><span id="blN" style="flex:1;align-self:center;font-weight:700"></span><button class="btn btn-ghost" onclick="closeModal(\'mGeneric\')">Cancel</button><button class="btn btn-primary" id="blGo" onclick="blGo()">Create</button></div>';
+  blCount();
+}
+function blTick(on){document.querySelectorAll('.blCb').forEach(function(cb){if(cb.closest('label').style.display!=='none')cb.checked=!!on;});blCount();}
+function blCount(){var n=document.querySelectorAll('.blCb:checked').length,b=id('blGo'),e=id('blN');if(e)e.textContent=n+' officer'+(n===1?'':'s')+' ticked';if(b){b.disabled=!n;b.innerHTML='<span class="material-icons-round mi">key</span> Create '+n+' new login'+(n===1?'':'s');}}
+function blGo(){
+  var ids=Array.prototype.map.call(document.querySelectorAll('.blCb:checked'),function(cb){var x=BL.list[+cb.value];return {userID:x.userID,username:x.oldUsername};});if(!ids.length)return;
+  if(!confirm('Give NEW username and password to '+ids.length+' officer(s)?\n\nTheir old passwords will stop working immediately, and anyone signed in will be signed out.\n\nThe new passwords are shown ONLY ONCE on the next screen — save the PDF straight away.'))return;
+  var b=id('blGo');b.disabled=true;poBusy(true,'Creating new logins…');
+  gasCall('serverBulkLogins',S.token,{dryRun:false,picks:ids}).then(function(r){
+    poBusy(false);
+    if(!r||!r.success){b.disabled=false;toast((r&&r.message)||'Could not create.','error');return;}
+    BL.done=r.list;blDone();
+  }).catch(function(){poBusy(false);b.disabled=false;toast('No internet – please check, then open the list again.','error');});
+}
+function blDone(){
+  var l=BL.done||[];
+  id('mGenericTitle').textContent='New logins ready ('+l.length+')';
+  id('mGenericBody').innerHTML='<div class="alert mb16" style="background:#fef3c7;border:1px solid #fcd34d;color:#78350f;font-size:13.5px"><span class="material-icons-round mi">warning</span><div><b>Save the PDF now.</b> These passwords are shown only this once. If you close this window, you will have to create them again.</div></div>'
+    +'<div class="pd-btns" style="margin:0 0 10px"><button class="btn btn-primary" onclick="blPrint()"><span class="material-icons-round mi">picture_as_pdf</span> Save / print PDF</button></div>'
+    +'<div class="po-imp"><table><tr><th>#</th><th>Officer</th><th>Username</th><th>Password</th></tr>'+l.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td><b>'+htmlEsc(x.name)+'</b><br><small>'+htmlEsc(mnTitleCase(x.designation))+'</small></td><td><b>'+htmlEsc(x.username)+'</b></td><td style="font-family:monospace;font-size:14px"><b>'+htmlEsc(x.password)+'</b></td></tr>';}).join('')+'</table></div>'
+    +'<div class="pd-btns"><button class="btn btn-ghost" onclick="if(confirm(\'Did you save the PDF? The passwords will not be shown again.\')){BL.done=null;closeModal(\'mGeneric\');if(typeof loadUsers===\'function\')loadUsers();}">Close</button></div>';
+}
+function blPrint(){
+  var l=(BL.done||[]).slice(),esc=htmlEsc;if(!l.length)return;
+  function rank(x){var i=MN_GRP.map(function(g){return g[0];}).indexOf(pCode(x.designation)==='JE'?'AE':pCode(x.designation));return i<0?99:i;}
+  l.sort(function(a,b){return rank(a)-rank(b)||String(tidyZone(a.zone)).localeCompare(String(tidyZone(b.zone)))||String(a.name).localeCompare(String(b.name));});
+  var h='<h1>SALEM CITY MUNICIPAL CORPORATION</h1><h2>Task Monitoring System — Login details</h2><div class="d">Open: <b>dhaksalemcorp-pc.github.io/scmc</b> &nbsp;·&nbsp; Issued on '+esc(mnFmt(mnToday()))+'</div>'
+    +'<table><tr><th style="width:6%">S.No</th><th>Name</th><th style="width:26%">Designation</th><th style="width:17%">Office</th><th style="width:15%">Username</th><th style="width:13%">Password</th></tr>'
+    +l.map(function(x,i){return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc(mnTitleCase(x.designation))+'</td><td>'+esc(tidyZone(x.zone)||'')+'</td><td class="m">'+esc(x.username)+'</td><td class="m">'+esc(x.password)+'</td></tr>';}).join('')+'</table>'
+    +'<div class="n"><b>Important:</b> This password is only for your FIRST login. The app will ask you to set your own password at once. Do not share your new password with anyone. Username is in small letters; capitals and spaces are ignored.</div>';
+  var css='@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px}h1{text-align:center;font-size:15px;margin:0}h2{text-align:center;font-size:12.5px;margin:4px 0}.d{text-align:center;font-size:11px;margin:0 0 10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:5px 6px;text-align:left;vertical-align:top}th{background:#e8eef7}td.c{text-align:center}td.m{font-family:Consolas,monospace;font-size:12.5px;font-weight:bold}tr{page-break-inside:avoid}.n{margin-top:10px;font-size:11px;border:1px solid #f59e0b;background:#fffbeb;padding:7px 9px;border-radius:4px}';
+  var w=window.open('','_blank');if(!w){toast('Please allow pop-ups to print.','error');return;}
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>TMS login details '+esc(mnToday())+'</title><style>'+css+'</style></head><body>'+h+'<script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close();
 }
 function showResetPwModal(uid,name){var ri=id('rp-uid');if(ri)ri.value=uid;var rn=id('rp-name');if(rn)rn.textContent=name;var f=['rp-new','rp-confirm'];for(var i=0;i<f.length;i++){var e=id(f[i]);if(e)e.value='';}openModal('mResetPw');}
 function doResetPassword(){
@@ -13564,7 +13630,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v153',APP_VERSION_DATE='06 Dec 2026';
+var APP_VERSION='v154',APP_VERSION_DATE='06 Dec 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
