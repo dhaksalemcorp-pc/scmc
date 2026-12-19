@@ -3317,7 +3317,7 @@ tbody tr:hover { background: var(--surface2); }
       <div class="f-row">
         <div class="f-group"><label class="f-label">Zone</label><select class="f-sel" id="mu-zone"><option value="">Select</option></select></div>
         <div class="f-group"><label class="f-label">Role <span class="req">*</span></label>
-          <select class="f-sel" id="mu-role" onchange="onRoleChange()"><option value="">Select Role</option><option>Commissioner</option><option>Admin</option><option>HOD</option><option>Supervision</option><option>Officer</option></select>
+          <select class="f-sel" id="mu-role" onchange="onRoleChange()"><option value="">Select Role</option><option>Commissioner</option><option>Admin</option><option>HOD</option><option>Supervision</option><option value="Operator">Data Entry Operator</option><option>Officer</option></select>
         </div>
       </div>
       <!-- HOD multi-department field — shown only when role = HOD -->
@@ -4253,7 +4253,7 @@ function applyBootstrap(r){
     swrSave(role==='Officer'?'offdash':'admindash',r.dashData);
     if(S.page==='dashboard'){
       if(role==='Officer')applyOfficerDashData(r.dashData);
-      else if(role==='Admin'||role==='Commissioner')applyAdminDashData(r.dashData);
+      else if(role==='Admin'||role==='Commissioner'||role==='Operator')applyAdminDashData(r.dashData);
       else S.preloadedDash=r.dashData;
     } else {
       S.preloadedDash=r.dashData;
@@ -4287,7 +4287,7 @@ function showApp(){
     var u=S.user;
     var av=id('sbAvatarTxt');if(av)av.textContent=u.name.charAt(0).toUpperCase();
     var sn=id('sbName');if(sn)sn.textContent=u.name;
-    var sr=id('sbRole');if(sr)sr.textContent=u.role;
+    var sr=id('sbRole');if(sr)sr.textContent=u.role==='Operator'?'Data Entry Operator':u.role;
     applyRoleNav(u.role);
     renderOfflineQueueIndicator(); // shows immediately if anything was queued last session
     flushOfflinePhotoQueue(); // try right away in case we're already back online
@@ -4325,21 +4325,22 @@ function applyRoleNav(role){
   var isHOD=(role==='HOD');
   var isSupervision=(role==='Supervision');
   var isOfficer=(role==='Officer');
+  var isOp=(role==='Operator'); // v155 Data Entry Operator
 
-  show('snav-taskEntry', isAdmin||isSupervision);
+  show('snav-taskEntry', isAdmin||isSupervision||isOp);
   show('snav-users', isAdminOnly);
   show('snav-settings', isAdminOnly);
   show('snav-reports', false); // v136: Reports merged into the Review page
-  show('snav-review', isAdmin); // v134: Commissioner + Admin
-  show('snav-inspection', isAdmin); // v140
-  show('snav-tappal', isAdmin); // Admin AND Commissioner, per requirement — unlike Reports which is Admin-only
+  show('snav-review', isAdmin||isOp); // v134: Commissioner + Admin
+  show('snav-inspection', isAdmin||isOp); // v140
+  show('snav-tappal', isAdmin||isOp); // Admin AND Commissioner, per requirement — unlike Reports which is Admin-only
   show('snav-chgpw', true);
   show('snav-photolog', true); // All roles can view Notes/Photo Log
   show('snav-dashboard', true);
   show('bnDashboard', true);
-  show('bnEntry', isAdmin||isSupervision);
-  show('newTaskBtn', isAdmin||isSupervision);
-  show('aiExtractorTab', isAdmin); // Supervision gets manual entry only, no AI Extractor
+  show('bnEntry', isAdmin||isSupervision||isOp);
+  show('newTaskBtn', isAdmin||isSupervision||isOp);
+  show('aiExtractorTab', isAdmin||isOp); // Supervision gets manual entry only, no AI Extractor
 
   if(isOfficer){
     S.allowedPages=['dashboard','tracker','photolog','about'];
@@ -4351,6 +4352,9 @@ function applyRoleNav(role){
     // manual Task Entry access (own department only — enforced server-side),
     // and full Notes create/delete access (enforced server-side).
     S.allowedPages=['dashboard','taskEntry','tracker','photolog','about'];
+  } else if(isOp){
+    // v155: enters tasks / notes / press / tappal, watches progress; no users, posts or settings
+    S.allowedPages=['dashboard','taskEntry','tracker','review','inspection','photolog','tappal','about'];
   } else if(isAdminOnly){
     S.allowedPages=['dashboard','taskEntry','tracker','users','settings','reports','review','inspection','photolog','tappal','about'];
   } else {
@@ -5632,7 +5636,8 @@ function rvRenderAll(){try{mnDashLoad();}catch(e){}rvRenderBounced();rvRenderWor
 // Nothing is sent automatically — you see the message in WhatsApp and
 // press Send yourself. Free: uses WhatsApp's own wa.me link.
 var WA={contacts:null,loading:null};
-function waAllowed(){return !!(S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'));}
+function waAllowed(){return !!(S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'||S.user.role==='Operator'));}
+function isOpUser(){return !!(S.user&&S.user.role==='Operator');}
 function waLoadContacts(){
   if(WA.contacts)return Promise.resolve(WA.contacts);
   if(WA.loading)return WA.loading;
@@ -6049,9 +6054,9 @@ function rvCard(t){
     +'<span><span class="badge badge-'+statusClass(t.status)+'">'+htmlEsc(t.status)+'</span> <span style="font-weight:700;color:'+(age>90?'#b91c1c':age>30?'#b45309':'var(--tx2)')+'">'+age+' days old</span>'+(!t.seenAt&&t.status==='Pending'?' <span style="color:#b45309;font-size:11px;font-weight:700">· not seen</span>':'')+'</span></div>'
     +'<div style="font-size:13px;margin:6px 0 8px;line-height:1.45;white-space:pre-wrap">'+htmlEsc(t.description||'(no description)')+'</div>'
     +'<div class="rv-actions" style="display:flex;gap:6px;flex-wrap:wrap">'
-    +'<button class="btn btn-ghost btn-sm" onclick="rvKeep(\''+t.taskID+'\')"><span class="material-icons-round mi">event_repeat</span> Keep (+7 days)</button>'
+    +(isOpUser()?'':'<button class="btn btn-ghost btn-sm" onclick="rvKeep(\''+t.taskID+'\')"><span class="material-icons-round mi">event_repeat</span> Keep (+7 days)</button>'
     +'<button class="btn btn-sm" style="background:#059669;color:#fff" onclick="rvAskVerify(\''+t.taskID+'\')"><span class="material-icons-round mi">verified</span> Verify</button>'
-    +'<button class="btn btn-ghost btn-sm" onclick="rvAskReassign(\''+t.taskID+'\')"><span class="material-icons-round mi">swap_horiz</span> Reassign</button>'
+    +'<button class="btn btn-ghost btn-sm" onclick="rvAskReassign(\''+t.taskID+'\')"><span class="material-icons-round mi">swap_horiz</span> Reassign</button>')
     +'<button class="btn btn-ghost btn-sm" onclick="rvOpen(\''+t.taskID+'\')"><span class="material-icons-round mi">open_in_new</span> Open</button>'
     +'<button class="btn btn-sm" style="background:#25D366;color:#fff" onclick="waSendTask(\''+t.taskID+'\')"><span class="material-icons-round mi">chat</span> WhatsApp</button>'
     +'</div><div class="rv-extra"></div>';
@@ -6411,7 +6416,7 @@ function toggleChip(btn,hiddenId){
 // out of sync with each other.
 function quickFilter(kind){
   if(kind==='primary'){
-    var isAdminLike=S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner');
+    var isAdminLike=S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'||S.user.role==='Operator');
     if(isAdminLike){
       // "All Tasks" for Admin/Commissioner — the default tracker view
       // deliberately hides old Completed/Closed tasks (90-day window) to
@@ -6456,7 +6461,7 @@ function quickFilter(kind){
 // get "All Tasks" (see everything, nothing hidden), everyone else gets
 // "My Tasks" (assigned to them). Called whenever the Tracker page opens.
 function setupQuickFilterPrimaryChip(){
-  var isAdminLike=S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner');
+  var isAdminLike=S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'||S.user.role==='Operator');
   var icon=id('qfPrimaryIcon'),label=id('qfPrimaryLabel');
   if(isAdminLike){
     if(icon)icon.textContent='list_alt';
@@ -6473,7 +6478,7 @@ function setupQuickFilterPrimaryChip(){
 function syncQuickFilterRow(){
   var row=id('quickFilterRow');if(!row)return;
   var status=V('fStatus'),pri=V('fPri');
-  var isAdminLike=S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner');
+  var isAdminLike=S.user&&(S.user.role==='Admin'||S.user.role==='Commissioner'||S.user.role==='Operator');
   var map={primary:isAdminLike?!!S._qfAllMode:!!S._qfMine,pending:status==='Pending',inprogress:status==='In Progress',highpri:pri==='High',review:status==='Done',completed:status==='Done',overdue:status==='Overdue'};
   var btns=row.querySelectorAll('[data-qf]');
   for(var i=0;i<btns.length;i++){
@@ -7071,6 +7076,11 @@ function viewTask(taskID){
   var tvClose=(isAdmin&&t&&t.status==='Done')?'<button class="btn" id="tvCloseBtn" style="background:#059669;color:#fff;margin-right:4px" data-tid="'+taskID+'" onclick="tvCloseTask(this.dataset.tid)"><span class="material-icons-round mi">verified</span> Mark Verified</button>':'';
   var tvRemark=isAdmin?'<button class="btn btn-ghost" style="border-color:#B45309;color:#B45309;margin-right:4px" onclick="showAddRemarkModal(\''+taskID+'\')"><span class="material-icons-round mi">rate_review</span> Add Remark</button>':'';
   var tvWa=(isAdmin&&t.officerID&&t.status!=='Verified')?'<button class="btn" style="background:#25D366;color:#fff;margin-right:4px" onclick="waSendTask(\''+taskID+'\')"><span class="material-icons-round mi">chat</span> WhatsApp</button>':'';
+  if(isOpUser()){ // v155: operator — WhatsApp reminder; correct only the tasks he entered today
+    var opMine=t&&String(t.createdBy)===String(S.user.username)&&String(t.createdAt||'').slice(0,10)===mnToday();
+    var opWa=(t&&t.officerID&&t.status!=='Verified')?'<button class="btn" style="background:#25D366;color:#fff;margin-right:4px" onclick="waSendTask(\''+taskID+'\')"><span class="material-icons-round mi">chat</span> WhatsApp</button>':'';
+    id('mTaskFt').innerHTML=opWa+'<button class="btn btn-ghost ft-close" onclick="closeModal(\'mTask\')">Close</button>'+(opMine?'<button class="btn btn-primary" onclick="closeModal(\'mTask\');editTask(\''+taskID+'\')">Correct details</button>':'');
+  } else
   id('mTaskFt').innerHTML=isAdmin?tvWa+tvClose+tvRemark+'<button class="btn btn-ghost ft-close" onclick="closeModal(\'mTask\')">Close</button><button class="btn btn-primary" onclick="closeModal(\'mTask\');editTask(\''+taskID+'\')">Edit All Fields</button>':'<button class="btn btn-ghost ft-close" onclick="closeModal(\'mTask\')">Close</button>'
     +(passMayBack(t)?'<button class="btn pd-back" onclick="passBackOpen(\''+taskID+'\')"><span class="material-icons-round mi">undo</span> Send back</button>':'')
     +(passMayAct(t)&&passTargets(t).length?'<button class="btn pd-pass" onclick="passOpen(\''+taskID+'\')"><span class="material-icons-round mi">subdirectory_arrow_right</span> Pass down</button>':'')
@@ -7934,7 +7944,8 @@ function doHodReassign(taskID){
 var MN={data:null,tab:'',loading:false,ptFilter:'pending',ptSec:'',ptOff:'',meetKind:'',meetSec:'',oldLoaded:false,seenSent:{}};
 var MN_SEC=[['ENGINEERING','Engineering','en'],['PUBLIC HEALTH','Public Health','ph'],['REVENUE','Revenue','rv'],['TOWNPLANNING','Town Planning','tp'],['ACCOUNTS','Accounts','ac'],['GENERAL','General','gn']];
 var MN_TITLES=['HOD Meeting','Commissioner Review','ACS Review','DMA Review','Collector Review','UGSS Weekly','Water Supply','Public Health','Revenue Meeting','Engineering Review','Town Planning','Accounts','Minister Inspection Follow-up'];
-function mnTop(){var u=S.user||{};return u.role==='Admin'||u.role==='Commissioner'||pCode(u.designation)==='DC';}
+function mnTop(){var u=S.user||{};return u.role==='Admin'||u.role==='Commissioner'||u.role==='Operator'||pCode(u.designation)==='DC';}
+function mnBoss(){return mnTop()&&!isOpUser();} // v155: close / review / delete — not the operator
 function mnSecName(k){for(var i=0;i<MN_SEC.length;i++)if(MN_SEC[i][0]===k)return MN_SEC[i][1];return k||'';}
 function mnSecCls(k){for(var i=0;i<MN_SEC.length;i++)if(MN_SEC[i][0]===k)return MN_SEC[i][2];return 'gn';}
 function mnToday(){return new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);}
@@ -8562,6 +8573,7 @@ function mnTab(t){
   document.querySelectorAll('#mnTabs .mn-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
   var w=id('mnWrap');if(w)w.style.display=t==='old'?'none':'';
   var act=id('mnTopActs');if(act)act.style.display=(mnTop()&&t!=='press')?'':'none';
+  if(act)act.querySelectorAll('.mn-rvbtn,[onclick="mnHodOpen()"]').forEach(function(b){b.style.display=mnBoss()?'':'none';});
   var tp=id('mnTabPress');if(tp)tp.style.display=mnTop()?'':'none';
   if(t==='press'&&!mnTop()){t=MN.tab='points';}
   if(t==='press'){prRender();return;}
@@ -8621,7 +8633,7 @@ function mnRenderPoints(w){
 }
 function mnNote(nid){var l=(MN.data&&MN.data.notes)||[];for(var i=0;i<l.length;i++)if(l[i].noteID===nid)return l[i];return null;}
 function mnPointCard(p){
-  var top=mnTop(),mine=mnMine(p),last=mnLast(p),over=mnIsOver(p);
+  var top=mnBoss(),mine=mnMine(p),last=mnLast(p),over=mnIsOver(p);
   var st=p.status==='Closed'?'<span class="mn-st cl">Closed</span>':p.status==='Done'?'<span class="mn-st dn">Done'+(top?' – to close':'')+'</span>':'';
   var who=p.ownerName?(mine?'For you':'With '+htmlEsc(p.ownerName)):'<span style="color:#b91c1c;font-weight:700">Not assigned</span>';
   var h='<div class="mn-card'+(over?' over':'')+'" id="mnp-'+p.pointID+'"><div class="mn-card-hd">'+(p.section?'<span class="mn-sec '+mnSecCls(p.section)+'">'+htmlEsc(mnSecName(p.section))+'</span>':(p.kind==='Inspection'?'<span class="mn-sec gn">'+htmlEsc(p.zone||'Inspection')+'</span>':''))
@@ -8748,7 +8760,7 @@ function mnShowNote(nid){
           +(tid?'<a href="#" class="mn-tlink" onclick="event.preventDefault();mnOpenTask(\''+htmlEsc(tid)+'\')"><span class="material-icons-round" style="font-size:14px">assignment</span> Task '+htmlEsc(tid)+'</a>':'<span class="mn-st '+(p.status==='Closed'?'cl':p.status==='Done'?'dn':'op')+'">'+htmlEsc(p.status==='Open'?'Pending':p.status)+'</span>')+'</div>';}).join('')+'</div></div>';});
   });
   var top=mnTop();
-  h+='<div class="pd-btns"><button class="btn btn-ghost" onclick="mnPrintNote(\''+nid+'\')"><span class="material-icons-round mi">picture_as_pdf</span> PDF</button>'+(top?'<button class="btn mn-b wa" onclick="mnShareWa(\''+nid+'\')"><span class="material-icons-round mi">chat</span> WhatsApp</button><button class="btn btn-ghost" style="color:#b91c1c" onclick="mnDelete(\''+nid+'\')"><span class="material-icons-round mi">delete</span> Delete</button>':'')+'<button class="btn btn-primary" onclick="closeModal(\'mGeneric\')">Close</button></div>';
+  h+='<div class="pd-btns"><button class="btn btn-ghost" onclick="mnPrintNote(\''+nid+'\')"><span class="material-icons-round mi">picture_as_pdf</span> PDF</button>'+(top?'<button class="btn mn-b wa" onclick="mnShareWa(\''+nid+'\')"><span class="material-icons-round mi">chat</span> WhatsApp</button>'+(mnBoss()?'<button class="btn btn-ghost" style="color:#b91c1c" onclick="mnDelete(\''+nid+'\')"><span class="material-icons-round mi">delete</span> Delete</button>':''):'')+'<button class="btn btn-primary" onclick="closeModal(\'mGeneric\')">Close</button></div>';
   id('mGenericTitle').textContent=n.title;id('mGenericBody').innerHTML=h;openModal('mGeneric');
   if(!n.seenByMe&&!top){n.seenByMe=true;gasCall('serverNotesSeen',S.token,[nid]);}
 }
@@ -8933,7 +8945,7 @@ function mnSave(){
 // ── REVIEW (Commissioner / DC / Admin) ──
 var MNR={list:[],i:0,stats:{},view:'one'};
 function mnReviewOpen(){
-  if(!mnTop())return;if(!MN.data){toast('Please wait — notes are loading.','info');return;}
+  if(!mnBoss())return;if(!MN.data){toast('Please wait — notes are loading.','info');return;}
   var offs={},titles={};mnPts().forEach(function(p){if(p.ownerID)offs[p.ownerID]=p.ownerName;titles[p.noteTitle]=1;});
   id('mnRevBody').innerHTML='<div class="pd-step">Which points</div><div class="mn-chips" id="mnRvWhich">'+[['pending','All pending'],['overdue','Only overdue'],['done','Officer says done'],['last','Last meeting only']].map(function(x,i){return '<button class="mn-chip'+(i===0?' on':'')+'" data-v="'+x[0]+'" onclick="mnRvPick(this)">'+x[1]+'</button>';}).join('')+'</div>'
     +'<div class="pd-step">Section</div><select class="f-sel" id="mnRvSec"><option value="">All sections</option>'+MN_SEC.map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>';}).join('')+'</select>'
@@ -13630,7 +13642,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v154',APP_VERSION_DATE='06 Dec 2026';
+var APP_VERSION='v155',APP_VERSION_DATE='06 Dec 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
