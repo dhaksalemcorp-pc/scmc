@@ -4088,7 +4088,7 @@ function gasCallInner(fn,args){
     }
   });
 }
-var GAS_SLOW={serverPostAct:1,serverPostsLink:1,serverPostsImport:1,serverDataTidy:1,serverFixDupUsers:1};
+var GAS_SLOW={serverPostsReshuffle:1,serverPostAct:1,serverPostsLink:1,serverPostsImport:1,serverDataTidy:1,serverFixDupUsers:1};
 function id(x){return document.getElementById(x);}
 // v134: priority is shown as a simple Urgent / Normal (stored values stay High / Medium)
 function prLabel(p){return String(p)==='High'?'Urgent':'Normal';}
@@ -8050,7 +8050,7 @@ function poRender(){
     +'<div class="mn-chips" style="margin:0">'+[['','Everyone'],['vacant','Vacant'],['charge','On charge'],['nologin','No login']].map(function(x){return '<button class="mn-chip'+(PO.show===x[0]?' on':'')+'" onclick="PO.show=\''+x[0]+'\';poRender()">'+x[1]+'</button>';}).join('')+'</div>'
     +'<input class="f-ctrl" id="poQ" placeholder="Search name, post, ward…" value="'+htmlEsc(PO.q)+'" oninput="PO.q=this.value;poRenderListD()" style="max-width:220px;padding:7px 10px">'
     +'<div class="pr-acts"><button class="btn btn-ghost btn-sm" onclick="poReportPrint()"><span class="material-icons-round mi">print</span> Vacant &amp; charges</button>'
-    +(admin?'<button class="btn btn-ghost btn-sm" style="color:var(--c-red)" onclick="poDelOpen()"><span class="material-icons-round mi">delete_sweep</span> Delete posts</button><button class="btn btn-ghost btn-sm" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import</button><button class="btn btn-primary btn-sm" onclick="poEditOpen(\'\')"><span class="material-icons-round mi">add</span> Add post</button>':'')+'</div></div>';
+    +(admin?'<button class="btn btn-ghost btn-sm" onclick="rsOpen()"><span class="material-icons-round mi">published_with_changes</span> Update from list</button><button class="btn btn-ghost btn-sm" style="color:var(--c-red)" onclick="poDelOpen()"><span class="material-icons-round mi">delete_sweep</span> Delete posts</button><button class="btn btn-ghost btn-sm" onclick="poImportOpen()"><span class="material-icons-round mi">upload</span> Import</button><button class="btn btn-primary btn-sm" onclick="poEditOpen(\'\')"><span class="material-icons-round mi">add</span> Add post</button>':'')+'</div></div>';
   h+='<div id="poList"></div>';
   // v152: old / transferred officers – their open tasks can be handed to a post in one step
   var un=(d.users||[]).filter(function(u){return !u.inPost&&u.role!=='Admin'&&u.role!=='Commissioner'&&(u.status==='Active'||u.openTasks>0);});
@@ -8380,6 +8380,88 @@ function poImportSave(){
     toast(r.count+' posts loaded. Next: link the open tasks.','ok');closeModal('mPostImp');PO.data=null;poLoad(function(){poLinkOpen();});
     if(typeof loadLookup==='function')loadLookup();
   }).catch(function(){b.disabled=false;poBusy(false);toast('No internet – please check, then refresh the page.','error');});
+}
+
+// ════════════════════════════════════════════════════════════
+// v156 UPDATE FROM LIST — transfers / new ward allocation in one go
+// Paste: Zone | Name | SO/SI/AE | Mobile | Wards | Remarks  (one officer per line)
+// ════════════════════════════════════════════════════════════
+var RS={rows:null,rem:null};
+var RS_FULL={SO:'Sanitary Officer',SI:'Sanitary Inspector',AE:'Assistant Engineer / Junior Engineer'};
+function rsOpen(){
+  if(!PO.data||!PO.data.canEdit){toast('Only Admin can do this.','error');return;}
+  RS.rows=null;RS.rem=null;
+  var gb=document.querySelector('#mGeneric .modal-box');if(gb){gb.dataset.mw=gb.dataset.mw||gb.style.maxWidth||'';gb.style.maxWidth='1040px';}
+  id('mGenericTitle').textContent='Update posts from a list (transfers / new wards)';
+  id('mGenericBody').innerHTML='<div class="po-hint" style="margin-bottom:6px">One officer per line: <b>Zone | Name | SO or SI | Mobile | Wards | Remarks</b> (columns copied from Excel also work).<br>Example: <code>Zone-2 | B.Kesavarajan | SI | 8778472290 | 4,5,14 |</code><br>Officers are matched to their login by <b>mobile number</b> first, then by name. Nothing is changed until you press <b>Apply</b>.</div>'
+    +'<textarea class="f-ctrl" id="rsTxt" rows="7" placeholder="Paste the list here…"></textarea>'
+    +'<div style="margin-top:8px"><button class="btn btn-primary" onclick="rsCheck()"><span class="material-icons-round mi">visibility</span> Check</button></div><div id="rsOut" style="margin-top:10px"></div>';
+  openModal('mGeneric');
+}
+function rsResetWidth(){var gb=document.querySelector('#mGeneric .modal-box');if(gb&&gb.dataset.mw!==undefined){gb.style.maxWidth=gb.dataset.mw;delete gb.dataset.mw;}}
+function rsKind(t){t=String(t||'').toUpperCase();if(/\bSO\b|SANITARY OFFICER|அலுவலர்/.test(t))return 'SO';if(/\bSI\b|INSPECTOR|ஆய்வாளர்/.test(t))return 'SI';if(/\bAE\b|\bJE\b|ASSISTANT ENGINEER|JUNIOR ENGINEER/.test(t))return 'AE';return '';}
+function rsWardSet(w){var o={};String(w||'').replace(/(\d+)\s*[-–]\s*(\d+)/g,function(m,a,b){for(var i=+a;i<=+b&&i-a<80;i++)o[i]=1;return '';}).replace(/\d+/g,function(m){o[+m]=1;return '';});return o;}
+function rsOverlap(a,b){var A=rsWardSet(a),B=rsWardSet(b),n=0;for(var k in A)if(B[k])n++;return n;}
+function rsParse(txt){
+  return String(txt||'').split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean).map(function(l){
+    var c=l.indexOf('\t')>=0?l.split('\t'):l.split('|');c=c.map(function(x){return x.trim();});
+    if(/^(s\.?\s*no|zone|மண்டலம்)/i.test(c[0])&&!rsKind(c[2]))return null;
+    if(/^\d{1,3}$/.test(c[0])&&c.length>5)c.shift(); // leading serial number
+    var office=tidyZone(c[0]);if(PO_OFFICES.indexOf(office)<0)return {bad:'zone not clear: '+c[0],line:l};
+    var kind=rsKind(c[2]);if(!kind)return {bad:'post must be SO, SI or AE: '+(c[2]||''),line:l};
+    var name=String(c[1]||'').replace(/^(thiru|tmt|selvi|mr|mrs|ms|dr)\.?\s*/i,'').trim();if(!name)return {bad:'no name',line:l};
+    var mob=String(c[3]||'').replace(/\D/g,'').slice(-10);
+    return {office:office,kind:kind,name:name,mobile:mob,mobBad:!!c[3]&&mob.length!==10,wards:String(c[4]||'').replace(/\s+/g,'').replace(/,/g,', '),remarks:String(c.slice(5).join(' ')||'').trim()};
+  }).filter(Boolean);
+}
+function rsCheck(){
+  var rows=rsParse(V('rsTxt'));var bad=rows.filter(function(r){return r.bad;});
+  if(bad.length){id('rsOut').innerHTML='<div class="pd-banner" style="background:#fee2e2;border-color:#fca5a5"><div>Please correct these lines:<br>'+bad.map(function(b){return '• '+htmlEsc(b.bad)+' — <small>'+htmlEsc(b.line)+'</small>';}).join('<br>')+'</div></div>';return;}
+  if(!rows.length){toast('Please paste the list.','error');return;}
+  // match logins
+  var m=rows.map(function(r){return {holderName:r.name,holderMobile:r.mobile,post:RS_FULL[r.kind],status:'Regular'};});poMatchAll(m);
+  rows.forEach(function(r,i){r.userID=m[i].holderID||'';r.how=m[i].how;});
+  // posts of the same kind in the offices of the list
+  var offs={},kinds={};rows.forEach(function(r){offs[r.office]=1;kinds[r.kind]=1;});
+  var cand=(PO.data.posts||[]).filter(function(p){var f=poFam(p.post);return kinds[f]&&offs[p.office]&&f!=='TA';});
+  var used={};
+  // 1) best ward overlap, 2) the same officer's own post, 3) any free post of that kind in that office
+  var order=rows.map(function(r,i){return i;}).sort(function(a,b){return Object.keys(rsWardSet(rows[b].wards)).length-Object.keys(rsWardSet(rows[a].wards)).length;});
+  order.forEach(function(i){var r=rows[i],best=null,bs=0;cand.forEach(function(p){if(used[p.postID]||p.office!==r.office||poFam(p.post)!==r.kind)return;var s=rsOverlap(p.wards,r.wards);if(s>bs){bs=s;best=p;}});if(best){r.postID=best.postID;used[best.postID]=1;}});
+  rows.forEach(function(r){if(r.postID)return;var p=cand.filter(function(p){return !used[p.postID]&&p.office===r.office&&poFam(p.post)===r.kind&&r.userID&&p.holderID===r.userID;})[0];if(p){r.postID=p.postID;used[p.postID]=1;}});
+  rows.forEach(function(r){if(r.postID)return;var p=cand.filter(function(p){return !used[p.postID]&&p.office===r.office&&poFam(p.post)===r.kind;})[0];if(p){r.postID=p.postID;used[p.postID]=1;}else r.postID='';});
+  RS.rows=rows;RS.cand=cand;RS.rem={};cand.forEach(function(p){if(!used[p.postID])RS.rem[p.postID]=1;});
+  rsRender();
+}
+function rsUser(uid){return ((PO.data&&PO.data.users)||[]).filter(function(u){return u.userID===uid;})[0];}
+function rsRender(){
+  var rows=RS.rows,cand=RS.cand,taken={};rows.forEach(function(r){if(r.postID)taken[r.postID]=1;});
+  var h='<div class="po-imp"><table><tr><th>#</th><th>Officer (from list)</th><th>Login</th><th>Zone · Post · Wards</th><th>Takes the post</th></tr>';
+  rows.forEach(function(r,i){var u=rsUser(r.userID),p=poP(r.postID);
+    var login=u?'<b>'+htmlEsc(u.name)+'</b><br><small>'+htmlEsc(r.how==='mobile'?'matched by mobile':'matched by name – check')+(tidyZone(u.zone)!==r.office?' · zone '+htmlEsc(tidyZone(u.zone)||'—')+' → '+htmlEsc(r.office):'')+'</small>':'<span class="po-nl">no login</span><br><small>work of this post goes to the post above</small>';
+    var opts='<option value="">➕ New post</option>'+cand.filter(function(c){return c.office===r.office&&poFam(c.post)===r.kind;}).map(function(c){return '<option value="'+c.postID+'"'+(c.postID===r.postID?' selected':'')+(taken[c.postID]&&c.postID!==r.postID?' disabled':'')+'>'+htmlEsc(c.label+(c.wards?' · W '+c.wards:'')+' – now '+(c.holderName||'vacant')+(c.open?' · '+c.open+' open':''))+'</option>';}).join('');
+    h+='<tr><td>'+(i+1)+'</td><td><b>'+htmlEsc(r.name)+'</b><br><small>'+htmlEsc(r.mobile||'no mobile')+(r.mobBad?' <span style="color:#b91c1c">(not 10 digits)</span>':'')+'</small></td><td>'+login+'</td><td>'+htmlEsc(r.office)+' · <b>'+r.kind+'</b><br><small>Wards '+htmlEsc(r.wards||'(kept as now)')+(r.remarks?' · '+htmlEsc(r.remarks):'')+'</small></td>'
+      +'<td><select class="f-sel" style="font-size:12.5px;min-width:200px" onchange="RS.rows['+i+'].postID=this.value;rsRecalc()">'+opts+'</select>'+(p&&p.open?'<br><small style="color:#b45309">'+p.open+' open task(s) of this post go to '+htmlEsc(u?u.name:'the post above')+'</small>':'')+'</td></tr>';});
+  h+='</table></div>';
+  var rem=cand.filter(function(c){return RS.rem[c.postID]&&!taken[c.postID];});
+  if(rem.length)h+='<div class="pd-step">Posts not in the list (tick = delete)</div><div class="po-hint">Their open tasks go to the post above (the zone SO / CHO).</div>'+rem.map(function(c){var up=poKeptAbove(c.postID,RS.rem);return '<label class="mn-many-r"><input type="checkbox" '+(RS.rem[c.postID]?'checked':'')+' onchange="RS.rem[\''+c.postID+'\']=this.checked?1:0"> '+htmlEsc(c.label+(c.wards?' · W '+c.wards:'')+' – '+(c.holderName||'vacant'))+(c.open?' <small style="color:#b45309">· '+c.open+' open → '+htmlEsc(up?up.label:'nobody')+'</small>':'')+'</label>';}).join('');
+  var noLogin=rows.filter(function(r){return !r.userID;}).length;
+  h+=(noLogin?'<div class="pd-banner" style="background:#fff7ed;border-color:#fdba74;margin-top:10px"><div><b>'+noLogin+' officer(s) have no login.</b> Their posts are still updated; afterwards open the post and press <b>Create login</b>.</div></div>':'')
+    +'<div class="pd-btns"><button class="btn btn-ghost" onclick="closeModal(\'mGeneric\')">Cancel</button><button class="btn btn-primary" onclick="rsApply()"><span class="material-icons-round mi">done_all</span> Apply '+rows.length+' changes</button></div>';
+  id('rsOut').innerHTML=h;
+}
+function rsRecalc(){var t={};RS.cand.forEach(function(c){if(!RS.rows.some(function(r){return r.postID===c.postID;})&&RS.rem[c.postID]===undefined)RS.rem[c.postID]=1;});rsRender();}
+function rsApply(){
+  var rows=RS.rows;if(!rows)return;var taken={};rows.forEach(function(r){if(r.postID)taken[r.postID]=1;});
+  var rem=Object.keys(RS.rem).filter(function(k){return RS.rem[k]&&!taken[k];});
+  if(!confirm('Apply the list now?\n\n• '+rows.length+' officers placed in their posts\n• '+rem.length+' post(s) deleted\n• Officers\' zone and designation updated\n• Open tasks move to whoever now holds each post\n\nCompleted tasks are not touched.'))return;
+  poBusy(true,'Updating posts and moving tasks…');
+  gasCall('serverPostsReshuffle',S.token,{rows:rows.map(function(r){return {postID:r.postID,office:r.office,kind:r.kind,userID:r.userID,name:r.name,mobile:r.mobile,wards:r.wards,remarks:r.remarks};}),removePostIDs:rem}).then(function(r){
+    poBusy(false);
+    if(!r||!r.success){toast((r&&r.message)||'Could not update.','error');return;}
+    closeModal('mGeneric');toast('Done: '+r.updated+' updated, '+r.added+' new, '+r.deleted+' deleted, '+r.usersChanged+' officers\' zone changed, '+r.moved+' open tasks moved.','ok');
+    S._taskSyncTime=null;S._fullList=null;if(!poTakeBoard(r))poLoad();if(typeof loadLookup==='function')loadLookup();
+  }).catch(function(){poBusy(false);toast('No internet – please check, then refresh the page.','error');});
 }
 // ── Link open tasks to posts / move them ──
 function poLinkOpen(){
@@ -13642,7 +13724,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v155',APP_VERSION_DATE='06 Dec 2026';
+var APP_VERSION='v156',APP_VERSION_DATE='06 Dec 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
@@ -14338,7 +14420,7 @@ function openLogoModal(){
 // bug for any other modal-over-modal combination, present or future.
 var _modalZTop=500;
 function openModal(mid){var e=document.getElementById(mid);if(e){_modalZTop++;e.style.zIndex=_modalZTop;e.classList.add('open');}}
-function closeModal(mid){var e=document.getElementById(mid);if(e)e.classList.remove('open');}
+function closeModal(mid){var e=document.getElementById(mid);if(e)e.classList.remove('open');if(mid==='mGeneric'&&typeof rsResetWidth==='function')rsResetWidth();}
 function toast(msg,type){
   type=type||'info';var c=id('toasts');if(!c)return;
   var icons={ok:'check_circle',error:'error',info:'info'};var cls={ok:'toast-ok',error:'toast-err',info:'toast-info'};
