@@ -7951,19 +7951,35 @@ function mnSecCls(k){for(var i=0;i<MN_SEC.length;i++)if(MN_SEC[i][0]===k)return 
 function mnToday(){return new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);}
 function mnFmt(y){return y?fDateShort(y):'';}
 function mnOfficers(){return ((S.lookup&&S.lookup.officers)||[]).filter(function(o){return o.role!=='Admin';});}
-function mnUser(id){var l=mnOfficers();for(var i=0;i<l.length;i++)if(String(l[i].userID)===String(id))return l[i];return null;}
+function mnUser(id){id=String(id==null?'':id).split('~')[0];var l=mnOfficers();for(var i=0;i<l.length;i++)if(String(l[i].userID)===id)return l[i];return null;}
+// v157: a picker value is "userID" or "userID~PostID" (the officer acting in that post, e.g. AE holding AEE Zone-3 charge)
+function mnUid(v){return String(v==null?'':v).split('~')[0];}
+function mnPid(v){return String(v==null?'':v).split('~')[1]||'';}
 // v153: designation shown next to every officer (short in lists, full in the PDF)
 var MN_RANK=['DC','AC','CHO','SE','EE','AEE','AE','JE','SO','SI','TA'];
 function mnTitleCase(t){return String(t||'').toLowerCase().replace(/\b([a-z])/g,function(m){return m.toUpperCase();}).replace(/\b(Ii|Iii|Iv)\b/g,function(m){return m.toUpperCase();}).replace(/\((\w)/g,function(m,a){return '('+a.toUpperCase();});}
 function mnShort(o){if(!o)return '';var c=pCode(o.designation);if(c==='COMM')c='';var z=pZone(o.zone);return (c||mnTitleCase(o.designation))+(z&&c&&c!=='DC'&&c!=='CHO'&&c!=='SE'?' Zone-'+z:'');}
-function mnFullDesig(id){var o=mnUser(id);return o?mnTitleCase(o.designation):'';}
-function mnOptLabel(o){return mnShort(o)+' — '+o.name;}
+function mnFullDesig(id){var o=mnUser(id);if(!o)return '';var ch=poLookup().filter(function(p){return p.chargeID&&p.chargeID===mnUid(id);}).map(function(p){return p.label+(p.chargeType==='Additional charge'?' (Addl.)':' (i/c)');});return mnTitleCase(o.designation)+(ch.length?' / '+ch.join(', '):'');}
+function mnOptLabel(o){return (o&&o.lbl?o.lbl:mnShort(o))+' — '+(o?o.name:'');}
+function mnPostCode(label){var t=String(label||'').replace(/\s+Zone-\d$/,'').trim();if(/^AE\/JE|^AE\b|^JE\b/.test(t))return 'AE';if(/^EE\b/.test(t))return 'EE';var c=t.split(/[\s(]/)[0];return c;}
+// every officer the way Posts & Charges shows him: one entry per post he holds or is in charge of; officers in no post from their login
+function mnEntries(){
+  var offs=mnOfficers(),ps=poLookup(),out=[],seen={};
+  ps.forEach(function(p){
+    var add=function(uid,suffix){var u=mnUser(uid);if(!u)return;seen[uid]=1;out.push({userID:uid+'~'+p.id,uid:uid,pid:p.id,name:u.name,zone:p.office,designation:u.designation,code:mnPostCode(p.label),lbl:p.label+suffix});};
+    if(p.status!=='Vacant'&&p.holderID)add(p.holderID,'');
+    if(p.chargeID)add(p.chargeID,p.chargeType==='Additional charge'?' (Addl.)':' (i/c)');
+  });
+  offs.forEach(function(o){if(!seen[o.userID]){var c=pCode(o.designation);out.push({userID:String(o.userID),uid:String(o.userID),pid:'',name:o.name,zone:o.zone,designation:o.designation,code:c==='JE'?'AE':c,lbl:''});}});
+  return out;
+}
+function mnLblOf(v){var e=mnEntries().filter(function(x){return x.userID===String(v);})[0];return e?mnOptLabel(e):mnOptLabel(mnUser(v));}
 // v153: officers grouped DESIGNATION-WISE (rank order); inside a group the note's zone comes first
 var MN_GRP=[['DC','Deputy Commissioner'],['AC','Assistant Commissioners'],['CHO','City Health Officer'],['SE','City / Superintending Engineer'],['EE','Executive Engineers'],['AEE','Assistant Executive Engineers'],['AE','Assistant Engineers / Junior Engineers'],['SO','Sanitary Officers'],['SI','Sanitary Inspectors'],['TA','Technical Assistants']];
-function mnGrpOf(o){var c=pCode(o.designation);if(c==='JE')c='AE';for(var i=0;i<MN_GRP.length;i++)if(MN_GRP[i][0]===c)return i;return MN_GRP.length;}
+function mnGrpOf(o){var c=o.code||pCode(o.designation);if(c==='JE')c='AE';for(var i=0;i<MN_GRP.length;i++)if(MN_GRP[i][0]===c)return i;return MN_GRP.length;}
 function mnGroups(zone,skip){
   var z=pZone(zone),g={};
-  mnOfficers().forEach(function(o){if(skip&&skip[String(o.userID)])return;var k=mnGrpOf(o);(g[k]=g[k]||[]).push(o);});
+  mnEntries().forEach(function(o){if(skip&&(skip[String(o.userID)]||skip[o.uid]))return;var k=mnGrpOf(o);(g[k]=g[k]||[]).push(o);});
   function zr(o){var oz=pZone(o.zone);return oz?(z&&oz===z?0:2+Number(oz)):1;}
   return Object.keys(g).map(Number).sort(function(a,b){return a-b;}).map(function(k){
     return {label:k<MN_GRP.length?MN_GRP[k][1]:'Other officers',list:g[k].sort(function(a,b){return zr(a)-zr(b)||String(a.name).localeCompare(String(b.name));})};});
@@ -7972,7 +7988,7 @@ function mnOffOpts(cur,zone,skip){
   return mnGroups(zone,skip).map(function(G){return '<optgroup label="'+htmlEsc(G.label)+'">'+G.list.map(function(o){return '<option value="'+htmlEsc(o.userID)+'"'+(String(o.userID)===String(cur)?' selected':'')+'>'+htmlEsc(mnOptLabel(o))+'</option>';}).join('')+'</optgroup>';}).join('');
 }
 // officers of one kind in a zone (for "all SIs of Zone-2")
-function mnAllOf(code,z){return mnOfficers().filter(function(o){var c=pCode(o.designation);return (code==='AE'?(c==='AE'||c==='JE'):c===code)&&pZone(o.zone)===String(z);}).map(function(o){return String(o.userID);});}
+function mnAllOf(code,z){var seen={};return mnEntries().filter(function(o){var c=o.code;return (code==='AE'?(c==='AE'||c==='JE'):c===code)&&pZone(o.zone)===String(z)&&!seen[o.uid]&&(seen[o.uid]=1);}).map(function(o){return o.userID;});}
 // rows of one point number together (a point given to several officers is saved as one row per officer)
 function mnGroupNo(pts){var out=[],at={};pts.forEach(function(p){var k=p.no+'|'+p.text;if(!(k in at)){at[k]=out.length;out.push({no:p.no,text:p.text,section:p.section,due:p.due,list:[]});}out[at[k]].list.push(p);});return out;}
 
@@ -8760,7 +8776,7 @@ function mnUpdateAsk(pid){
 }
 function mnOfficerSelect(idAttr,list,cur){
   var ok={};list.forEach(function(o){ok[String(o.userID)]=1;});var skip={};mnOfficers().forEach(function(o){if(!ok[String(o.userID)])skip[String(o.userID)]=1;});
-  return '<select class="f-sel" id="'+idAttr+'" style="font-size:15px"><option value="">— choose officer —</option>'+mnOffOpts(cur,'',skip)+'</select>';
+  return '<select class="f-sel" id="'+idAttr+'" style="font-size:15px"><option value="">— choose officer —</option>'+mnOffOpts(cur,'',skip).replace(/value="([^"~]*)~[^"]*"/g,'value="$1"')+'</select>';
 }
 function mnPassAsk(pid){
   var p=mnFindPt(pid);if(!p)return;
@@ -8938,7 +8954,10 @@ function mnDetect(text,section,official,kind,zone){
   // 2) a post that is unique (CHO, SE, DC, AC(R) …)
   for(var i=0;i<q.length;i++)if(q[i][0].test(T)){var r=q[i][1]();if(r)return {id:String(r),how:'name'};}
   // 3) the HOD of the section, or the AC of the zone for a field inspection
-  if(kind==='Inspection'){var z=pZone(zone),ac=mnOfficers().filter(function(o){return pCode(o.designation)==='AC'&&z&&pZone(o.zone)===z;});return {id:ac.length?String(ac[0].userID):'',how:'hod'};}
+  // v157: a bare designation in an inspection point ("AEE to inspect") → whoever holds that post in the zone now
+  if(kind==='Inspection'&&pZone(zone)){var zz=pZone(zone),codes=[['AEE',/\bAEE\b/],['EE',/\bEE\b/],['AE',/\b(AE|JE)\b/],['SO',/\bS\.?O\b/],['AC',/\bAC\b/]];
+    for(var ci=0;ci<codes.length;ci++)if(codes[ci][1].test(T)){var cp=poLookup().filter(function(p){return mnPostCode(p.label)===codes[ci][0]&&pZone(p.office)===zz&&p.respID&&mnUser(p.respID)&&!/PLANNING/i.test(p.label);});if(cp.length===1)return {id:cp[0].respID+'~'+cp[0].id,how:'name'};}}
+  if(kind==='Inspection'){var z=pZone(zone),acp=poLookup().filter(function(p){return mnPostCode(p.label)==='AC'&&z&&pZone(p.office)===z&&p.respID&&mnUser(p.respID);})[0];if(acp)return {id:acp.respID+'~'+acp.id,how:'hod'};var ac=mnOfficers().filter(function(o){return pCode(o.designation)==='AC'&&z&&pZone(o.zone)===z;});return {id:ac.length?String(ac[0].userID):'',how:'hod'};}
   return {id:hod[section]||'',how:'hod'};
 }
 function mnDue(text){var m=/\b(?:by|before|on or before|on)\s+(\d{1,2})[\.\/-](\d{1,2})[\.\/-](\d{2,4})/i.exec(text);if(!m)return '';var y=m[3].length===2?'20'+m[3]:m[3],mo=('0'+m[2]).slice(-2),d=('0'+m[1]).slice(-2);if(+mo<1||+mo>12||+d<1||+d>31)return '';return y+'-'+mo+'-'+d;}
@@ -8972,7 +8991,7 @@ function mnPreview(){
         +(MNN.kind==='Inspection'?' <label class="mn-urg"><input type="checkbox" data-i="'+i+'" onchange="mnUrgPick(this)"'+(p.urgent?' checked':'')+'> Urgent</label>':'')+'</div></div>'
         +'<div class="mn-whobox"><select class="mn-who '+(p.ownerID?(p.how==='name'||p.how==='you'?'auto':'def'):'none')+'" data-i="'+i+'" onchange="mnOwnerPick(this)"><option value="">Not assigned</option>'
         +mnOffOpts(p.ownerID,zone)+'</select>'
-        +p.extra.map(function(x){var o=mnUser(x);return '<span class="mn-xchip">'+htmlEsc(mnOptLabel(o))+'<button type="button" title="Remove" onclick="mnExtraDel('+i+',\''+htmlEsc(x)+'\')">✕</button></span>';}).join('')
+        +p.extra.map(function(x){return '<span class="mn-xchip">'+htmlEsc(mnLblOf(x))+'<button type="button" title="Remove" onclick="mnExtraDel('+i+',\''+htmlEsc(x)+'\')">✕</button></span>';}).join('')
         +'<button type="button" class="mn-many" onclick="mnManyOpen('+i+')"><span class="material-icons-round" style="font-size:15px">checklist</span> '+(p.extra.length?'Change officers ('+(1+p.extra.length)+')':'Give to several officers')+'</button>'
         +(p.ownerID?'<select class="mn-add" data-i="'+i+'" onchange="mnExtraAdd(this)"><option value="">+ Add another officer</option>'+(quick?'<optgroup label="Quick – everyone of a kind">'+quick+'</optgroup>':'')+mnOffOpts('',zone,(function(){var sk={};sk[String(p.ownerID)]=1;p.extra.forEach(function(x){sk[String(x)]=1;});return sk;})())+'</select>':'')
         +'</div></div>';}).join('')
@@ -9004,7 +9023,7 @@ function mnManyZone(gi,z){document.querySelectorAll('.mn-many-r[data-g="'+gi+'"]
 function mnManyFilter(q){q=String(q||'').toLowerCase().trim();document.querySelectorAll('.mn-many-r').forEach(function(r){r.style.display=!q||r.getAttribute('data-n').indexOf(q)>=0?'':'none';});}
 function mnManySave(i){
   var p=MNN.points[i];if(!p)return;
-  var ids=Array.prototype.map.call(document.querySelectorAll('.mnManyCb:checked'),function(cb){return cb.value;});
+  var ids=[],sn={};Array.prototype.forEach.call(document.querySelectorAll('.mnManyCb:checked'),function(cb){var k=cb.value;if(!sn[k]){sn[k]=1;ids.push(k);}});
   if(p.ownerID&&ids.indexOf(String(p.ownerID))>0){ids.splice(ids.indexOf(String(p.ownerID)),1);ids.unshift(String(p.ownerID));}
   MNN.owners[p.key]=ids[0]||'';MNN.extras[p.key]=ids.slice(1);MNN.touched[p.key]=1;closeModal('mGeneric');mnPreview();
 }
@@ -9016,7 +9035,7 @@ function mnSave(){
   if(MNN.kind==='Inspection'&&!V('mnZoneSel')){toast('Please choose the zone.','error');return;}
   if(MNN.kind==='Inspection'){var miss=MNN.points.map(function(p,i){return p.ownerID?0:i+1;}).filter(Boolean);if(miss.length){toast('Please choose the officer for point '+miss.join(', ')+'.','error');return;}}
   var b=id('mnSaveBtn'),lbl=b.innerHTML;b.disabled=true;b.innerHTML='<span class="material-icons-round mi" style="animation:spin 1s linear infinite">sync</span> '+(MNN.kind==='Inspection'?'Creating tasks…':'Saving…');
-  gasCall('serverNotesSave',S.token,{kind:MNN.kind,date:date,title:title,zone:V('mnZoneSel'),raw:V('mnRaw'),points:MNN.points.map(function(p){return {text:p.text,section:p.section,ownerID:p.ownerID,ownerIDs:p.ownerID?[p.ownerID].concat(p.extra):[],due:p.due,urgent:p.urgent};})}).then(function(r){
+  gasCall('serverNotesSave',S.token,{kind:MNN.kind,date:date,title:title,zone:V('mnZoneSel'),raw:V('mnRaw'),points:MNN.points.map(function(p){var all=p.ownerID?[p.ownerID].concat(p.extra):[];return {text:p.text,section:p.section,ownerID:mnUid(p.ownerID),ownerIDs:all.map(mnUid),ownerPosts:all.map(mnPid),due:p.due,urgent:p.urgent};})}).then(function(r){
     b.disabled=false;b.innerHTML=lbl;
     if(!r||!r.success){toast((r&&r.message)||'Could not save. Please try again.','error');return;}
     if(r.kind==='Inspection'){closeModal('mMnNew');toast(r.count+' task'+(r.count>1?'s':'')+' created'+(r.failed?' — '+r.failed+' could not be created, please check':'')+'. They are in Task Tracker.','ok');S._taskSyncTime=null;S._fullList=null;MN.tab='meet';MN.meetKind='Inspection';mnLoad(function(){mnTab('meet');});return;}
@@ -13724,7 +13743,7 @@ function lgStart(){
   lgTimer();
 }
 window.addEventListener('load',function(){setTimeout(lgStart,1500);});
-var APP_VERSION='v156',APP_VERSION_DATE='06 Dec 2026';
+var APP_VERSION='v157',APP_VERSION_DATE='06 Dec 2026';
 function loadAboutPage(){
   // v137: real numbers from what the app already has — no extra server call
   var role=S.user?S.user.role:'',me=S.user?S.user.userID:'';
